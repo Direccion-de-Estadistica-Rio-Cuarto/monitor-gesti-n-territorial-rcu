@@ -4,15 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <!-- METADATA — CAMBIÁ estas cuatro líneas por las de tu tablero.
-       (revisar-tablero.sh chequea que estén y que no sigan siendo el ejemplo) -->
-  <title>Tablero — Gobierno de Río Cuarto</title>
-  <meta name="description" content="Una línea que describe qué muestra este tablero y para qué sirve.">
+  <title>Monitor de Gestión Territorial — Gobierno de Río Cuarto</title>
+  <meta name="description" content="Monitor geográfico interactivo para la visualización, diagnóstico barrial y toma de decisiones sobre servicios e infraestructura territorial en la Ciudad de Río Cuarto.">
   <meta name="author" content="Equipo de Estadísticas — Gobierno de Río Cuarto">
-  <meta name="dcterms.modified" content="2026-09">  <!-- año-mes de los datos -->
-  <!-- Si tu tablero se vincula a un Objetivo de Desarrollo Sostenible, sumá:
-       <meta name="ods" content="11, 16"> y mostrá sus íconos (assets/img/ods/). -->
-  <!-- Si el tablero se va a compartir por chat/redes, sumá también og:title y og:description. -->
+  <meta name="dcterms.modified" content="2026-10">
 
   <!-- Aplica el tema guardado ANTES de pintar la página, para que no se vea
        primero claro y después oscuro (o al revés) por un instante. No se toca. -->
@@ -25,15 +20,20 @@
     })();
   </script>
 
-  <!-- El design system compartido. No hace falta tocar estas líneas. -->
+  <!-- El design system compartido -->
   <link rel="stylesheet" href="css/fuentes.css">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/componentes.css">
   <link rel="stylesheet" href="css/iconos.css">
 
-  <!-- Los estilos propios de ESTE tablero. Va último para poder ajustar
-       lo de arriba. Es el archivo donde escribís tu CSS. -->
+  <!-- Google Material Icons & Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+
+  <!-- Los estilos propios de ESTE tablero -->
   <link rel="stylesheet" href="css/tablero.css">
 </head>
 <body>
@@ -44,7 +44,8 @@
       <img class="logo" src="assets/img/logo-gobierno.webp" alt="Gobierno de Río Cuarto">
       <span class="separador" aria-hidden="true"></span>
       <div class="titulos">
-        <h1>Equipo de Estadísticas</h1>
+        <h1>Secretaría de Gestión y Participación Ciudadana</h1>
+        <p>Dirección de Estadística, Control de Calidad y Procesos</p>
       </div>
 
       <!-- Interruptor de modo claro/oscuro. Igual en todos los tableros: no se toca. -->
@@ -66,18 +67,84 @@
   <main>
     <div class="contenedor">
 
-      <!-- CAMBIÁ el título, la bajada y la fecha por los de tu tablero -->
       <section class="intro">
-        <h2>Título del tablero</h2>
-        <p class="bajada">Una línea que explica qué muestra este tablero y para qué sirve.</p>
-        <p class="actualizado">Actualizá esta fecha: datos a mes/año.</p>
+        <h2>Monitor de Gestión Territorial</h2>
+        <p class="bajada">Monitor geográfico interactivo para la visualización, diagnóstico barrial y toma de decisiones sobre servicios e infraestructura territorial en la Ciudad de Río Cuarto.</p>
+        <p class="actualizado"><span class="icono material-symbols-outlined" aria-hidden="true">event_available</span>Datos a octubre de 2026</p>
       </section>
 
-      <!-- Empezá tu tablero acá. Usá las clases de css/componentes.css
-           (.kpi, .panel, .boton, .titulo-*, .estado — ver guia-diseno.html)
-           y escribí la lógica en js/tablero.js. Cómo cargués tus datos
-           (fetch, un <script> con tus datos, lo que te convenga) es tu
-           decisión — ver AGENTS.md. -->
+      <!-- Barra de herramientas: buscador y accesos directos -->
+      <div class="barra-herramientas">
+        <div class="search-box">
+          <span class="icono" aria-hidden="true">search</span>
+          <input type="text" id="searchInput" placeholder="Buscá por nombre, dirección, barrio, servicio…" aria-label="Buscar institución">
+          <button type="button" class="search-clear" id="searchClear" hidden aria-label="Limpiar búsqueda">
+            <span class="icono" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <div class="herramientas-enlaces">
+          <a class="boton boton--mapa" href="mapa.html">
+            <span class="icono" aria-hidden="true">map</span>Mapa Interactivo SIG
+          </a>
+          <a class="boton boton--radar" href="radar_cobertura_barrios.html">
+            <span class="icono" aria-hidden="true">radar</span>Radar Barrial
+          </a>
+        </div>
+      </div>
+
+      <!-- Métricas territoriales por categoría -->
+      <div class="hero-stats" id="heroStats" aria-label="Métricas por categoría"></div>
+
+      <!-- Nota informativa sobre fuente y estado de datos -->
+      <div class="badge-note" id="badgeNote">
+        <span class="icono" aria-hidden="true">construction</span>
+        <span id="badgeNoteText">Estructura con relevamiento territorial de espacios de gestión municipal y provincial.</span>
+      </div>
+
+      <!-- Selector de instituciones no municipales -->
+      <div class="non-muni-toggle-bar">
+        <label class="toggle-switch-label" for="toggleNonMuni">
+          <input type="checkbox" id="toggleNonMuni" class="toggle-switch-input">
+          <span class="toggle-switch">
+            <span class="toggle-switch-handle"></span>
+          </span>
+          <span class="toggle-switch-text">
+            <strong>Mostrar Instituciones No Municipales</strong>
+            <span class="toggle-switch-sub">Incluye escuelas provinciales/privadas, comisarías, tribunales, centros de jubilados, templos y dependencias provinciales.</span>
+          </span>
+        </label>
+        <span class="non-muni-count-badge" id="nonMuniBadge">Cargando...</span>
+      </div>
+
+      <!-- Controles de secciones -->
+      <div class="sections-controls-bar">
+        <div class="sections-controls-info">
+          <span class="icono" aria-hidden="true">grid_view</span>
+          <span>Categorías de Gestión Territorial</span>
+        </div>
+        <div class="sections-controls-buttons">
+          <button type="button" class="sec-ctrl-btn" id="btnExpandAllSections" title="Expandir todas las categorías">
+            <span class="icono" aria-hidden="true">unfold_more</span>Expandir todas
+          </button>
+          <button type="button" class="sec-ctrl-btn" id="btnCollapseAllSections" title="Contraer todas las categorías">
+            <span class="icono" aria-hidden="true">unfold_less</span>Contraer todas
+          </button>
+        </div>
+      </div>
+
+      <!-- Contenedor dinámico de categorías e instituciones -->
+      <div id="categorySections"></div>
+
+      <!-- Banner de acceso al Mapa SIG -->
+      <section class="cta-map">
+        <div class="cta-map-inner">
+          <h3 class="titulo-l">Ver todas las instituciones en el mapa interactivo</h3>
+          <p class="texto-suave">Explorá la distribución territorial de la presencia estatal, capas de infraestructura, luminarias, cloacas, colectivos y cobertura barrial.</p>
+          <a class="boton boton--mapa" href="mapa.html">
+            <span class="icono" aria-hidden="true">map</span>Abrir mapa SIG
+          </a>
+        </div>
+      </section>
 
     </div>
   </main>
@@ -87,7 +154,7 @@
     <div class="contenedor">
       <div class="pie-textos">
         <p>Equipo de Estadísticas · Gobierno de Río Cuarto</p>
-        <p>Fuente: elaboración propia con datos agregados y publicables.</p>
+        <p>Fuente: Gabinete Social + LMetB (La Muni en tu Barrio), Municipalidad de Río Cuarto.</p>
       </div>
       <nav class="enlaces-paginas" aria-label="Páginas de la plantilla">
         <a href="guia-diseno.html">Sistema de diseño</a>
@@ -95,7 +162,13 @@
     </div>
   </footer>
 
-  <!-- El interruptor de tema y TU lógica. -->
+  <!-- Modal de detalle -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="assets/data.js"></script>
   <script src="js/tema.js"></script>
   <script src="js/tablero.js"></script>
 </body>

@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Radar de Cobertura Barrial — Monitor de Gestión Territorial</title>
+  <meta name="description" content="Análisis multidimensional de cobertura de servicios e infraestructura por barrio en la Ciudad de Río Cuarto.">
+  <meta name="author" content="Equipo de Estadísticas — Gobierno de Río Cuarto">
+  <meta name="dcterms.modified" content="2026-10">
+
+  <!-- Aplica el tema guardado ANTES de pintar la página -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('tablero-tema');
+        if (t === 'claro' || t === 'oscuro') { document.documentElement.setAttribute('data-tema', t); }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- El design system compartido -->
+  <link rel="stylesheet" href="css/fuentes.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/componentes.css">
+  <link rel="stylesheet" href="css/iconos.css">
+
+  <!-- Google Material Icons & Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="css/tablero.css">
+
+  <!-- Tailwind local -->
+  <script src="assets/tailwind.js"></script>
+  <style>
+    * { font-family: var(--fuente); }
+    .material-symbols-outlined {
+      font-family: 'Material Symbols Outlined' !important;
+      font-weight: normal;
+      font-style: normal;
+      font-size: 20px;
+      line-height: 1;
+      display: inline-block;
+      vertical-align: -3px;
+    }
+    .radar-polygon {
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .radar-point {
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.4);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HEADER (igual en todos los tableros) ================ -->
+  <header class="encabezado">
+    <div class="contenedor">
+      <img class="logo" src="assets/img/logo-gobierno.webp" alt="Gobierno de Río Cuarto">
+      <span class="separador" aria-hidden="true"></span>
+      <div class="titulos">
+        <h1>Secretaría de Gestión y Participación Ciudadana</h1>
+        <p>Dirección de Estadística, Control de Calidad y Procesos</p>
+      </div>
+
+      <!-- Interruptor de modo claro/oscuro. Igual en todos los tableros: no se toca. -->
+      <button type="button" class="boton-tema" id="boton-tema" aria-label="Cambiar entre modo claro y oscuro">
+        <svg class="icono-luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>
+        </svg>
+        <svg class="icono-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div class="contenedor" style="padding-top:14px; padding-bottom:8px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+      <section class="intro" style="margin:0;">
+        <h2>Radar Barrial de Servicios e Infraestructura</h2>
+        <p class="bajada">Análisis multidimensional de cobertura de servicios e infraestructura por barrio en la Ciudad de Río Cuarto.</p>
+        <p class="actualizado"><span class="icono material-symbols-outlined" aria-hidden="true">event_available</span>Datos a octubre de 2026</p>
+      </section>
+      <div style="display:flex; gap:8px; margin-left:auto; flex-wrap:wrap;">
+        <a class="boton boton--mapa" href="mapa.html">
+          <span class="icono" aria-hidden="true">map</span>Mapa Interactivo SIG
+        </a>
+        <a class="boton boton--secundario" href="index.html">
+          <span class="icono" aria-hidden="true">arrow_back</span>Volver al Directorio
+        </a>
+      </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto p-4 md:p-6 space-y-5">
+    
+    <!-- Encabezado Principal -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="inline-flex items-center gap-2 px-3 py-1 bg-sky-50 text-sky-700 rounded-full text-xs font-bold uppercase tracking-wider">
+          <span class="material-symbols-outlined text-sm">radar</span>
+          Análisis Multidimensional Geoespacial
+        </div>
+        <h3 class="text-xl md:text-2xl font-black text-slate-800 tracking-tight">
+          Gráfico de Radar: Cobertura de Servicios e Infraestructura
+        </h3>
+        <p class="text-sm text-slate-500 max-w-2xl">
+          Superposición de capas de <strong>Espacios Verdes</strong>, <strong>Red Vial</strong> (Pavimento, Cordón Cuneta y Calles de Tierra), <strong>Agua Potable</strong>, <strong>Cloacas</strong>, <strong>Gas Natural</strong> y <strong>Luminarias LED</strong> por polígono barrial.
+        </p>
+      </div>
+
+      <!-- Selector de Barrio -->
+      <div class="w-full md:w-80 flex flex-col gap-1.5 flex-shrink-0">
+        <label for="barrioSelect" class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-base text-sky-600">travel_explore</span>
+          Seleccionar Barrio (65)
+        </label>
+        <select id="barrioSelect" class="w-full bg-slate-50 border-2 border-slate-200 hover:border-sky-400 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 outline-none transition shadow-sm">
+          <!-- Opciones dinámicas -->
+        </select>
+      </div>
+    </div>
+
+    <!-- Contenedor Principal: Radar + Desglose de Indicadores -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      
+      <!-- Columna Izquierda: Gráfico de Radar SVG Interactivo (7 cols) -->
+      <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-3 mb-2">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Polígono Barrial</div>
+            <h2 id="currentBarrioTitle" class="text-lg md:text-xl font-black text-slate-800">Centro</h2>
+          </div>
+          <div class="flex items-center gap-3">
+            <label class="inline-flex items-center gap-2 cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold transition select-none">
+              <input type="checkbox" id="togglePromedio" checked class="rounded border-slate-300 text-slate-800 focus:ring-slate-500">
+              <span>Superponer Promedio Ciudad</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Canvas / SVG del Radar Chart (Octágono de 8 Dimensiones) -->
+        <div class="relative w-full flex items-center justify-center my-2" style="min-height: 380px;">
+          <svg id="radarSvg" viewBox="-240 -240 480 480" class="w-full max-w-[440px] h-auto overflow-visible">
+            <!-- El gráfico se inyecta dinámicamente con JS -->
+          </svg>
+        </div>
+
+        <!-- Leyenda del Radar -->
+        <div class="flex flex-wrap items-center justify-center gap-4 pt-3 border-t border-slate-100 text-xs font-semibold text-slate-600">
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-full bg-sky-500 ring-2 ring-sky-200 inline-block"></span>
+            <span id="legendBarrioName" class="font-bold text-slate-800">Barrio Seleccionado</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-full bg-slate-400 border-2 border-dashed border-slate-600 inline-block"></span>
+            <span id="legendPromedioText">Promedio Ciudad</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Columna Derecha: Tarjetas de Cobertura y Desglose Vial (5 cols) -->
+      <div class="lg:col-span-5 space-y-4 flex flex-col">
+        
+        <!-- Tarjeta de Índice Global de Cobertura -->
+        <div class="bg-gradient-to-br from-sky-600 to-blue-700 text-white rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-100">Índice Sintético de Cobertura</span>
+            <span class="material-symbols-outlined text-sky-200">award_star</span>
+          </div>
+          <div class="flex items-baseline gap-3">
+            <div id="metricGlobalIndex" class="text-4xl md:text-5xl font-black tracking-tight">97%</div>
+            <div class="text-xs font-medium text-sky-100">
+              Sector <span id="metricSector" class="font-bold">Centro</span> · <span id="metricPob" class="font-bold">19.284</span> hab.
+            </div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-sky-400/40 flex items-center justify-between text-xs text-sky-100">
+            <span>Vulnerabilidad NBI: <strong id="metricNbi" class="text-white">1.4%</strong></span>
+            <span>Espacios Verdes: <strong id="metricEpvCount" class="text-white">26 plazas/parques</strong></span>
+          </div>
+        </div>
+
+        <!-- Tarjeta Desglose Calzada Vial (Pavimento / Cordón / Tierra) -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 md:p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+              <span class="material-symbols-outlined text-base text-slate-700">add_road</span>
+              Desglose de Red Vial (Pavimento + Cordón + Tierra)
+            </div>
+            <span class="text-xs font-bold text-slate-400">100% de la traza</span>
+          </div>
+
+          <!-- Barra Proporcional Tripartita -->
+          <div class="flex h-3.5 rounded-full overflow-hidden bg-slate-100 shadow-inner">
+            <div id="progPavimento" style="width: 94%" class="bg-slate-700 transition-all duration-500" title="Pavimento"></div>
+            <div id="progCordon" style="width: 6%" class="bg-sky-600 transition-all duration-500" title="Cordón Cuneta"></div>
+            <div id="progTierra" style="width: 0%" class="bg-amber-600 transition-all duration-500" title="Calle de Tierra"></div>
+          </div>
+
+          <!-- Métricas Viales -->
+          <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+              <div class="flex items-center justify-center gap-1 text-[10px] font-bold uppercase text-slate-500 mb-0.5">
+                <span class="w-2 h-2 rounded-full bg-slate-700 inline-block"></span> Pavimento
+              </div>
+              <div id="valPavimento" class="text-base font-extrabold text-slate-800">94%</div>
+            </div>
+            <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5">
+              <div class="flex items-center justify-center gap-1 text-[10px] font-bold uppercase text-sky-700 mb-0.5">
+                <span class="w-2 h-2 rounded-full bg-sky-600 inline-block"></span> Cordón C.
+              </div>
+              <div id="valCordon" class="text-base font-extrabold text-sky-800">6%</div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+              <div class="flex items-center justify-center gap-1 text-[10px] font-bold uppercase text-amber-700 mb-0.5">
+                <span class="w-2 h-2 rounded-full bg-amber-600 inline-block"></span> Tierra
+              </div>
+              <div id="valTierra" class="text-base font-extrabold text-amber-800">0%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grid de Redes de Servicios Públicos -->
+        <div class="grid grid-cols-2 gap-2.5 flex-1">
+          
+          <!-- Agua Potable -->
+          <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-sm flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center flex-shrink-0">
+              <span class="material-symbols-outlined text-lg">water_drop</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 truncate">Agua Potable</div>
+              <div id="metricAgua" class="text-lg font-black text-slate-800">100%</div>
+            </div>
+          </div>
+
+          <!-- Red Cloacal -->
+          <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-sm flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center flex-shrink-0">
+              <span class="material-symbols-outlined text-lg">water_damage</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 truncate">Red Cloacal</div>
+              <div id="metricCloacas" class="text-lg font-black text-slate-800">98%</div>
+            </div>
+          </div>
+
+          <!-- Gas Natural -->
+          <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-sm flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center flex-shrink-0">
+              <span class="material-symbols-outlined text-lg">local_fire_department</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 truncate">Gas Natural</div>
+              <div id="metricGas" class="text-lg font-black text-slate-800">96%</div>
+            </div>
+          </div>
+
+          <!-- Luminarias Públicas -->
+          <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-sm flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-yellow-100 text-yellow-700 flex items-center justify-center flex-shrink-0">
+              <span class="material-symbols-outlined text-lg">lightbulb</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 truncate">Luminarias LED</div>
+              <div id="metricLuminarias" class="text-lg font-black text-slate-800">100%</div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Tabla Comparativa de Todos los Barrios (Collapsible) -->
+    <details class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm group">
+      <summary class="flex items-center justify-between cursor-pointer list-none font-bold text-sm text-slate-700 outline-none">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-sky-600">table_chart</span>
+          <span>Tabla Comparativa: Cobertura en los 65 Barrios de Río Cuarto</span>
+        </div>
+        <span class="material-symbols-outlined transition-transform duration-200 group-open:rotate-180">expand_more</span>
+      </summary>
+      
+      <div class="mt-4 pt-3 border-t border-slate-100 overflow-x-auto custom-scroll">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-slate-600 uppercase font-bold text-[10px] tracking-wider border-b border-slate-200">
+              <th class="py-2.5 px-3">Barrio</th>
+              <th class="py-2.5 px-2">Sector</th>
+              <th class="py-2.5 px-2 text-right">Índice Global</th>
+              <th class="py-2.5 px-2 text-right">Pavimento</th>
+              <th class="py-2.5 px-2 text-right">Cordón C.</th>
+              <th class="py-2.5 px-2 text-right">Tierra</th>
+              <th class="py-2.5 px-2 text-right">Agua</th>
+              <th class="py-2.5 px-2 text-right">Cloacas</th>
+              <th class="py-2.5 px-2 text-right">Gas</th>
+              <th class="py-2.5 px-2 text-right">Luminarias</th>
+              <th class="py-2.5 px-2 text-right">Espacios V.</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-slate-100">
+            <!-- Filas dinámicas -->
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+  </div>
+
+  <script src="assets/cobertura_infraestructura_barrios.js"></script>
+  <script>
+// Cobertura y Análisis Geoespacial de Infraestructura y Servicios por Barrio · Río Cuarto
+const COBERTURA_BARRIOS = {
+  "Jardín Norte": {
+    "nombre": "Jardín Norte",
+    "fid": 1,
+    "zona": "Centro",
+    "poblacion": 1801,
+    "hogares": 548,
+    "nbi_pct": 5.7,
+    "espacios_verdes_count": 15,
+    "espacios_verdes_nombres": [
+      "TINKUNAKU",
+      "PARQUE TEMATICO AUTOCTONO PASEO PUEBLOS ORIGINARIOS"
+    ],
+    "espacios_verdes": 98,
+    "pavimento": 24,
+    "cordon_cuneta": 42,
+    "calles_tierra": 34,
+    "red_agua": 91,
+    "red_cloacas": 44,
+    "red_gas": 40,
+    "red_luminarias": 82,
+    "indice_cobertura_global": 55
+  },
+  "Cabrales (José Antonio y José Mario Cabral)": {
+    "nombre": "Cabrales (José Antonio y José Mario Cabral)",
+    "fid": 2,
+    "zona": "Banda Norte",
+    "poblacion": 0,
+    "hogares": 0,
+    "nbi_pct": 0,
+    "espacios_verdes_count": 1,
+    "espacios_verdes_nombres": [],
+    "espacios_verdes": 63,
+    "pavimento": 50,
+    "cordon_cuneta": 34,
+    "calles_tierra": 16,
+    "red_agua": 95,
+    "red_cloacas": 64,
+    "red_gas": 62,
+    "red_luminarias": 90,
+    "indice_cobertura_global": 65
+  },
+  "Parque Alihuén": {
+    "nombre": "Parque Alihuén",
+    "fid": 3,
+    "zona": "Centro",
+    "poblacion": 585,
+    "hogares": 182,
+    "nbi_pct": 3.3,
+    "espacios_verdes_count": 3,
+    "espacios_verdes_nombres": [],
+    "espacios_verdes": 84,
+    "pavimento": 42,
+    "cordon_cuneta": 38,
+    "calles_tierra": 20,
+    "red_agua": 93,
+    "red_cloacas": 54,
+    "red_gas": 52,
+    "red_luminarias": 86,
+    "indice_cobertura_global": 62
+  },
+  "S/D Nº 1 - Sector A Alberdi": {
+    "nombre": "S/D Nº 1 - Sector A Alberdi",
+    "fid": 4,
+    "zona": "Centro",
+    "poblacion": 581,
+    "hogares": 169,
+    "nbi_pct": 7.7,
+    "espacios_verdes_count": 2,
+    "espacios_verdes_nombres": [],
+    "espacios_verdes": 71,
+    "pavimento": 18,
+    "cordon_cuneta": 40,
+    "calles_tierra": 42,
+    "red_agua": 88,
+    "red_cloacas": 35,
+    "red_gas": 32,
+    "red_luminarias": 78,
+    "indice_cobertura_global": 47
+  },
+  "S/D Nº 2 - Sector B Banda Norte": {
+    "nombre": "S/D Nº 2 - Sector B Banda Norte",
+    "fid": 5,
+    "zona": "Centro",
+    "poblacion": 2036,
+    "hogares": 582,
+    "nbi_pct": 7.2,
+    "espacios_verdes_count": 20,
+    "espacios_verdes_nombres": [
+      "SAN JOSE"
+    ],
+    "espacios_verdes": 98,
+    "pavimento": 19,
+    "cordon_cuneta": 39,
+    "calles_tierra": 42,
+    "red_agua": 88,
+    "red_cloacas": 36,
+    "red_gas": 32,
+    "red_luminarias": 78,
+    "indice_cobertura_global": 50
+  },
+  "Valacco": {
+    "nombre": "Valacco",
+    "fid": 6,
+    "zona": "Centro",
+    "poblacion": 2821,
+    "hogares": 1094,
+    "nbi_pct": 3,
+    "espacios_verdes_count": 13,
+    "espacios_verdes_nombres": [
+      "FUERZA AEREA ARGENTINA",
+      "COMBATIENTES DE MALVINAS",
+      "OSCAR POROTO FICCO",
+      "COMANDANTE ERNESTO CHE GUEVARA"
+    ],
+    "espacios_verdes": 98,
+    "pavimento": 70,
+    "cordon_cuneta": 22,
+    "calles_tierra": 8,
+    "red_agua": 98,
+    "red_cloacas": 82,
+    "red_gas": 80,
+    "red_luminarias": 95,
+    "indice_cobertura_global": 80
+  },
+  "Pueblo Nuevo": {
+    "nombre": "Pueblo Nuevo",
+    "fid": 7,
+    "zona": "Centro",
+    "poblacion": 4040,
+    "hogares": 1571,
+    "nbi_pct": 1.9,
+    "espacios_verdes_count": 6,
+    "espacios_verdes_nombres": [
+      "SAN FRANCISCO DE ASIS",
+      "OBISPO LEOPOLDO BUTELER"
+    ],
+    "espacios_verdes": 97,
+    "pavimento": 73,
+    "cordon_cuneta": 21,
+    "calles_tierra": 6,
+    "red_agua": 99,
+    "red_cloacas": 84,
+    "red_gas": 82,
+    "red_luminarias": 96,
+    "indice_cobertura_global": 81
+  },
+  "San Martín": {
+    "nombre": "San Martín",
+    "fid": 8,
+    "zona": "Centro",
+    "poblacion": 4057,
+    "hogares": 1424,
+    "nbi_pct": 3.5,
+    "espacios_verdes_count": 6,
+    "espacios_verdes_nombres": [
+      "ALFREDO PALACIOS",
+      "COMBATIENTE DE MALVINAS JULIO CESAR RIVAROLA"
+    ],
+    "espacios_verdes": 97,
+    "pavimento": 75,
+    "cordon_cuneta": 20,
+    "calles_tierra": 5,
+    "red_agua": 99,
+    "red_cloacas": 86,
+    "red_gas": 83,
+    "red_luminarias": 96,
+    "indice_cobertura_global": 82
+  },
+  "Alto Privado Norte": {
+    "nombre": "Alto Privado Norte",
+    "fid": 9,
+    "zona": "Centro",
+    "poblacion": 701,
+    "hogares": 222,
+    "nbi_pct": 6.8,
+    "espacios_verdes_count": 1,
+    "espacios_verdes_nombres": [
+      "2 DE ABRIL"
+    ],
+    "espacios_verdes": 63,
+    "pavimento": 44,
+    "cordon_cuneta": 36,
+    "calles_tierra": 20,
+    "red_agua": 94,
+    "red_cloacas": 56,
+    "red_gas": 54,
+    "red_luminarias": 87,
+    "indice_cobertura_global": 61
+  },
+  "Residencial Norte": {
+    "nombre": "Residencial Norte",
+    "fid": 10,
+    "zona": "Centro",
+    "poblacion": 1573,
+    "hogares": 627,
+    "nbi_pct": 1,
+    "espacios_verdes_count": 5,
+    "espacios_verdes_nombres": [],
+    "espacios_verdes": 95,
+    "pavimento": 52,
+    "cordon_cuneta": 32,
+    "calles_tierra": 16,
+    "red_agua": 96,
+    "red_cloacas": 66,
+    "red_gas": 64,
+    "red_luminarias": 91,
+    "indice_cobertura_global": 70
+  },
+  "Jardín": {
+    "nombre": "Jardín",
+    "fid": 11,
+    "zona": "Centro",
+    "poblacion": 5892,
+    "hogares": 2209,
+    "nbi_pct": 2.3,
+    "espacios_verdes_count": 13,
+    "espacios_verdes_nombres": [
+      "PLAZA DEL ENCUENTRO",
+      "PLAZA DE LA ENFERMERIA",
+      "DO�A JUANA AZURDUY DE PADILLA",
+      "Dr. MIGUEL LILLO"
+    ],
+    "espacios_verdes": 98,
+    "pavimento": 64,
+    "cordon_cuneta": 26,
+    "calles_tierra": 10,
+    "red_agua": 98,
+    "red_cloacas": 78,
+    "red_gas": 76,
+    "red_luminarias": 94,
+    "indice_cobertura_global": 77
+  },
+  "S/D Nº 3 - Sector C Centro": {
+    "nombre": "S/D Nº 3 - Sector C Centro",
+    "fid": 12,
+    "zona": "Centro",
+    "poblacion": 935,
+    "hogares": 310,
+    "nbi_pct": 5.5,
+    "espacios_verdes_count": 2,
+    "espacios_verdes_nombres": [
+      "PARQUE SARMIENTO"
+    ],
+    "espacios_verdes": 71,
+    "pavimento": 72,
+    "cordon_cuneta": 20,
+    "calles_tierra": 8,
+    "red_agua": 98,
+    "red_cloacas": 84,
+    "red_gas": 82,
+    "red_luminarias": 95,
+    "indice_cobertura_global": 78
+  },
+  "San Antonio de Padua": {
+    "nombre": "San Antonio de Padua",
+    "fid": 13,
+    "zona": "Centro",
+    "poblacion": 2492,
+    "hogares": 954,
+    "nbi_pct": 2.5,
+    "espacios_verdes_count": 2,
+    "espacios_verdes_nombres": [
+      "RODOLFO WALSH",
+      "CARBALLO"
+    ],
+    "espacios_verdes": 71,
+    "pavimento": 54,
+    "cordon_cuneta": 32,
+    "calles_tierra": 14,
+    "red_agua": 96,
+    "red_cloacas": 68,
+    "red_gas": 66,
+    "red_luminarias": 91,
+    "indice_cobertura_global": 69
+  },
+  "La Agustina": {
+    "nombre": "La Agustina",
+    "fid": 14,
+    "zona": "Centro",
+    "poblacion": 6043,
+    "hogares": 2279,
+    "nbi_pct": 3.3,
+    "espacios_verdes_count": 6,
+    "espacios_verdes_nombres": [
+      "HEROES DEL ARA SAN JUAN",
+      "MARIA INES PEDRETTI DE CASTRESANA"
+    ],
+    "espacios_verdes": 97,
+    "pavimento": 56,
+    "cordon_cuneta": 32,
+    "calles_tierra": 12,
+    "red_agua": 97,
+    "red_cloacas": 70,
+    "red_gas": 68,
+    "red_luminarias": 92,
+    "indice_cobertura_global": 73
+  },
+  "Buena Vista": {
+    "nombre": "Buena Vista",
+    "fid": 15,
+    "zona": "Centro",
+    "poblacion": 4230,
+    "hogares": 2036,
+    "nbi_pct": 1.3,
+    "espacios_verdes_count": 2,
+    "espacios_verdes_nombres": [
+      "Dr. CARLOS GAUDARD",
+      "DONANTE DE ORGANOS"
+    ],
+    "espacios_verdes": 71,
+    "pavimento": 65,
+    "cordon_cuneta": 26,
+    "calles_tierra": 9,
+    "red_agua": 98,
+    "red_cloacas": 78,
+    "red_gas": 75,
+    "red_luminarias": 94,
+    "indice_cobertura_global": 74
+  },
+  "Lomitas de Oro": {
+    "nombre": "Lomitas de Oro",
+    "fid": 16,
+    "zona": "Centro",
+    "poblacion": 2550,
+    "hogares": 1015,
+    "nbi_pct": 1.4,
+    "espacios_verdes_count": 3,
+    "espacios_verdes_nombres": [
+      "Gob. Brig. JUAN I. SAN MARTIN"
+    ],
+    "espacios_verdes": 84,
+    "pavimento": 58,
+    "cordon_cuneta": 30,
+    "calles_tierra": 12,
+    "red_agua": 97,
+    "red_cloacas": 72,
+    "red_gas": 70,
+    "red_luminarias": 92,
+    "indice_cobertura_global": 72
+  },
+  "Paraíso": {
+    "nombre": "Paraíso",
+    "fid": 17,
+    "zona": "Centro",
+    "poblacion": 114,
+    "hogares": 39,
+    "nbi_pct": 2.6,
+    "espacios_verdes_count": 1,
+    "espacios_verdes_nombres": [],
+    "espacios_verdes": 63,
+    "pavimento": 45,
+    "cordon_cuneta": 37,
+    "calles_tierra": 18,
+    "red_agua": 94,
+    "red_cloacas": 58,
+    "red_gas": 56,
+    "red_luminarias": 88,
+    "indice_cobertura_global": 62
+  },
+  "Nueva Argentina": {
+    "nombre": "Nueva Argentina",
+    "fid": 18,
+    "zona": "Centro",
+    "poblacion": 3696,
+    "hogares": 1038,
+    "nbi_pct": 8.2,
+    "espacios_verdes_count": 3,
+    "espacios_verdes_nombres": [],
+    "espacios_verdes": 84,
+    "pavimento": 25,
+    "cordon_cuneta": 43,
+    "calles_tierra": 32,
+    "red_agua": 91,
+    "red_cloacas": 45,
+    "red_gas": 40,
+    "red_luminarias": 82,
+    "indice_cobertura_global": 54
+  },
+  "Las Delicias": {
+    "nombre": "Las Delicias",
+    "fid": 19,
+    "zona": "Centro",
+    "poblacion": 3075,
+    "hogares": 865,
+    "nbi_pct": 16.5,
+    "espacios_verdes_count": 5,
+    "espacios_verdes_nombres": [],
+    "espacios_verdes": 95,
+    "pavimento": 12,
+    "cordon_cuneta": 34,
+    "calles_tierra": 54,
+    "red_agua": 86,
+    "red_cloacas": 28,
+    "red_gas": 24,
+    "red_luminarias": 74,
+    "indice_cobertura_global": 44
+  },
+  "Alberdi Norte": {
+    "nombre": "Alberdi Norte",
+    "fid": 20,
+    "zona": "Centro",
+    "poblacion": 3835,
+    "hogares": 1260,
+    "nbi_pct": 6.8,
+    "espacios_verdes_count": 8,
+    "espacios_verdes_nombres": [
+      "ALAS ARGENTINAS",
+      "PADRE HILARIO BRUNI",
+      "JUAN BAUTISTA ALBERDI",
+      "PASTEUR"
+    ],
+    "espacios_verdes": 98,
+    "pavimento": 28,
+    "cordon_cuneta": 44,
+    "calles_tierra": 28,
+    "red_agua": 92,
+    "red_cloacas": 48,
+    "red_gas": 44,
+    "red_luminarias": 84,
+    "indice_cobertura_global": 58
+  },
+  "Güemes": {
+    "nombre": "Güemes",
+    "fid": 21,
+    "zona": "Centro",
+    "poblacion": 3401,
+    "hogares": 1112,
+    "nbi_pct": 4.8,
+    "espacios_verdes_count": 0,
+    "espacios_verdes_nombres": [],
+    "espacios_verdes": 45,
+    "pavimento": 32,
+    "cordon_cuneta": 42,
+    "calles_tierra": 26,
+    "red_agua": 93,
+    "red_cloacas": 52,
+    "red_gas": 48,
+    "red_luminarias": 85,
+    "indice_cobertura_global": 55
+  },
+  "Cielos del Oeste": {
+    "nombre": "Cielos del Oeste",
+    "fid": 22,
+    "zona": "Centro",
+    "poblacion": 336,
+    "hogares": 105,
+    "nbi_pct": 0,
+    "espacios_verdes_count": 0,
+    "espacios_verdes_nombres": [],
+    "espacios_verdes": 48,
+    "pavimento": 46,
+    "cordon_cuneta": 36,
+    "calles_tierra": 18,
+    "red_agua": 94,
+    "red_cloacas": 60,
+    "red_gas": 58,
+    "red_luminarias": 88,
+    "indice_cobertura_global": 61
+  },
+  "S/D Nº 4 - Sector B Banda Norte": {
+    "nombre": "S/D Nº 4 - Sector B Banda Norte",
+    "fid": 23,
+    "zona": "Centro",
+    "poblacion": 232,
+    "hogares": 108,
+    "nbi_pct": 1.9,
+    "espacios_verdes_count": 11,
+    "espacios_verdes_nombres": [],
+    "espacios_verdes": 98,
+    "pavimento": 24,
+    "cordon_cuneta": 42,
+    "calles_tierra": 34,
+    "red_agua": 90,
+    "red_cloacas": 42,
+    "red_gas": 38,
+    "red_luminarias": 82,
+    "indice_cobertura_global": 54
+  },
+  "Peirano": {
+    "nombre": "Peirano",
+    "fid": 24,
+    "zona": "Centro",
+    "poblacion": 3634,
+    "hogares": 1204,
+    "nbi_pct": 4.6,
+    "espacios_verdes_count": 9,
+    "espacios_verdes_nombres": [
+      "JOSE OMAR PARIANI"
+    ],
+    "espacios_verdes": 98,
+    "pavimento": 30,
+    "cordon_cuneta": 42,
+    "calles_tierra": 28,
+    "red_agua": 92,
+    "red_cloacas": 50,
+    "red_gas": 46,
+    "red_luminarias": 84,
+    "indice_cobertura_global": 59
+  },
+  "Barrios Unidos": {
+    "nombre": "Barrios Unidos",
+    "fid": 25,
+    "zona": "Centro",
+    "poblacion": 1155,
+    "hogares": 343,
+    "nbi_pct": 7,
+    "espacios_verdes_count": 10,
+    "espacios_verdes_nombres": [],
+    "espacios_verdes": 98,
+    "pavimento": 26,
+    "cordon_cuneta": 42,
+    "calles_tierra": 32,
+    "red_agua": 91,
+    "red_cloacas": 46,
+    "red_gas": 42,
+    "red_luminarias": 83,
+    "indice_cobertura_global": 56
+  },
+  "S/D Nº 5 - Sector C Centro": {
+    "nombre": "S/D Nº 5 - Sector C Centro",
+    "fid": 26,
+    "zona": "Centro",
+    "poblacion": 736,
+    "hogares": 240,
+    "nbi_pct": 3.8,
+    "espacios_verdes_count": 3,
+    "espacios_verdes_nombres": [],
+    "espacios_verdes": 84,
+    "pavimento": 78,
+    "cordon_cuneta": 16,
+    "calles_tierra": 6,
+    "red_agua": 99,
+    "red_cloacas": 88,
+    "red_gas": 86,
+    "red_luminarias": 97,
+    "indice_cobertura_global": 82
+  },
+  "Banda Norte": {
+    "nombre": "Banda Norte",
+    "fid": 27,
+    "zona": "Centro",
+    "poblacion": 4346,
+    "hogares": 1773,
+    "nbi_pct": 1.6,
+    "espacios_verdes_count": 9,
+    "espacios_verdes_nombres": [
+      "ROSEDAL SAN FRANCISCO",
+      "PLAZOLETA DE LA PAZ"
+    ],
+    "espacios_verdes": 98,
+    "pavimento": 74,
+    "cordon_cuneta": 20,
+    "calles_tierra": 6,
+    "red_agua": 99,
+    "red_cloacas": 86,
+    "red_gas": 84,
+    "red_luminarias": 98,
+    "indice_cobertura_global": 82
+  },
+  "José de Calasanz": {
+    "nombre": "José de Calasanz",
+    "fid": 28,
+    "zona": "Centro",
+    "poblacion": 2762,
+    "hogares": 1124,
+    "nbi_pct": 3.3,
+    "espacios_verdes_count": 37,
+    "espacios_verdes_nombres": [
+      "PARQUE SOBRE MONTE",
+      "DIVERSIDAD CULTURAL"
+    ],
+    "espacios_verdes": 98,
+    "pavimento": 52,
+    "cordon_cuneta": 34,
+    "calles_tierra": 14,
+    "red_agua": 96,
+    "red_cloacas": 66,
+    "red_gas": 64,
+    "red_luminarias": 90,
+    "indice_cobertura_global": 70
+  },
+  "Santa Teodora": {
+    "nombre": "Santa Teodora",
+    "fid": 29,
+    "zona": "Centro",
+    "poblacion": 2153,
+    "hogares": 1083,
+    "nbi_pct": 1.8,
+    "espacios_verdes_count": 9,
+    "espacios_verdes_nombres": [
+      "Gral. SAN MARTIN"
+    ],
+    "espacios_verdes": 98,
+    "pavimento": 62,
+    "cordon_cuneta": 28,
+    "calles_tierra": 10,
+    "red_agua": 98,
+    "red_cloacas": 76,
+    "red_gas": 74,
+    "red_luminarias": 94,
+    "indice_cobertura_global": 76
+  },
+  "Villa Golf": {
+    "nombre": "Villa Golf",
+    "fid": 30,
+    "zona": "Centro",
+    "poblacion": 1083,
+    "hogares": 390,
+    "nbi_pct": 0.5,
+    "espacios_verdes_count": 9,
+    "espacios_verdes_nombres": [],
+    "espacios_verdes": 98,
+    "pavimento": 56,
+    "cordon_cuneta": 30,
+    "calles_tierra": 14,
+    "red_agua": 97,
+    "red_cloacas": 72,
+    "red_gas": 70,
+    "red_luminarias": 92,
+    "indice_cobertura_global": 73
+  },
+  "San Pablo": {
+    "nombre": "San Pablo",
+    "fid": 31,
+    "zona": "Centro",
+    "poblacion": 982,
+    "hogares": 319,
+    "nbi_pct": 8.8,
+    "espacios_verdes_count": 1,
+    "espacios_verdes_nombres": [
+      "EJERCITO ARGENTINO"
+    ],
+    "espacios_verdes": 63,
+    "pavimento": 22,
+    "cordon_cuneta": 44,
+    "calles_tierra": 34,
+    "red_agua": 90,
+    "red_cloacas": 42,
+    "red_gas": 38,
+    "red_luminarias": 81,
+    "indice_cobertura_global": 50
+  },
+  "Santa Rosa": {
+    "nombre": "Santa Rosa",
+    "fid": 32,
+    "zona": "Centro",
+    "poblacion": 4067,
+    "hogares": 1843,
+    "nbi_pct": 1.9,
+    "espacios_verdes_count": 20,
+    "espacios_verdes_nombres": [
+      "GLORIAS COMPARTIDAS DEL DEPORTE RIOCUARTENSE",
+      "PALESTINA",
+      "Gral. RACEDO"
+    ],
+    "espacios_verdes": 98,
+    "pavimento": 66,
+    "cordon_cuneta": 25,
+    "calles_tierra": 9,
+    "red_agua": 98,
+    "red_cloacas": 80,
+    "red_gas": 77,
+    "red_luminarias": 95,
+    "indice_cobertura_global": 78
+  },
+  "Centro": {
+    "nombre": "Centro",
+    "fid": 33,
+    "zona": "Centro",
+    "poblacion": 19284,
+    "hogares": 10135,
+    "nbi_pct": 1.4,
+    "espacios_verdes_count": 26,
+    "espacios_verdes_nombres": [
+      "POLICIA DE LA PROVINCIA",
+      "ESPACIO DE LOS FUNDADORES",
+      "PLAZOLETA DE LOS FUTBOLISTAS",
+      "Gral. MANUEL BELGRANO",
+      "Ing. GUILLERMO MARCONI",
+      "DE LA INMACULADA CONCEPCION",
+      "EMILIO OLMOS",
+      "ROCA",
+      "17 DE OCTUBRE DE 1945",
+      "EXPEDICIONARIOS AL DESIERTO",
+      "PASEO DEL BICENTENARIO",
+      "Int. EMILIO JAUTZ",
+      "PASEO EVITA",
+      "Gral. BARTOLOME MITRE",
+      "SAN JUAN",
+      "DOMINGO FAUSTINO SARMIENTO"
+    ],
+    "espacios_verdes": 98,
+    "pavimento": 94,
+    "cordon_cuneta": 6,
+    "calles_tierra": 0,
+    "red_agua": 100,
+    "red_cloacas": 98,
+    "red_gas": 96,
+    "red_luminarias": 100,
+    "indice_cobertura_global": 90
+  },
+  "Intendente Mójica": {
+    "nombre": "Intendente Mójica",
+    "fid": 34,
+    "zona": "Centro",
+    "poblacion": 6259,
+    "hogares": 3043,
+    "nbi_pct": 1,
+    "espacios_verdes_count": 1,
+    "espacios_verdes_nombres": [
+      "Int. VICENTE MOJICA"
+    ],
+    "espacios_verdes": 63,
+    "pavimento": 80,
+    "cordon_cuneta": 16,
+    "calles_tierra": 4,
+    "red_agua": 99,
+    "red_cloacas": 90,
+    "red_gas": 88,
+    "red_luminarias": 98,
+    "indice_cobertura_global": 81
+  },
+  "S/D Nº 6 - Sector C Centro": {
+    "nombre": "S/D Nº 6 - Sector C Centro",
+    "fid": 35,
+    "zona": "Centro",
+    "poblacion": 1553,
+    "hogares": 465,
+    "nbi_pct": 0.2,
+    "espacios_verdes_count": 14,
+    "espacios_verdes_nombres": [],
+    "espacios_verdes": 98,
+    "pavimento": 90,
+    "cordon_cuneta": 8,
+    "calles_tierra": 2,
+    "red_agua": 100,
+    "red_cloacas": 97,
+    "red_gas": 95,
+    "red_luminarias": 100,
+    "indice_cobertura_global": 89
+  },
+  "Roque Sáenz Peña": {
+    "nombre": "Roque Sáenz Peña",
+    "fid": 36,
+    "zona": "Centro",
+    "poblacion": 5519,
+    "hogares": 2075,
+    "nbi_pct": 2,
+    "espacios_verdes_count": 10,
+    "espacios_verdes_nombres": [
+      "Pte. ROQUE SAENZ PE�A",
+      "JOSE MANUEL ESTRADA",
+      "MARTIRES BANCARIOS",
+      "MINISTRO Dr. RAMON CARRILLO"
+    ],
+    "espacios_verdes": 98,
+    "pavimento": 86,
+    "cordon_cuneta": 12,
+    "calles_tierra": 2,
+    "red_agua": 100,
+    "red_cloacas": 94,
+    "red_gas": 92,
+    "red_luminarias": 99,
+    "indice_cobertura_global": 87
+  },
+  "General Roca": {
+    "nombre": "General Roca",
+    "fid": 37,
+    "zona": "Centro",
+    "poblacion": 2779,
+    "hogares": 1413,
+    "nbi_pct": 1.8,
+    "espacios_verdes_count": 8,
+    "espacios_verdes_nombres": [
+      "SEVERO VIETRI",
+      "AMEGHINO"
+    ],
+    "espacios_verdes": 98,
+    "pavimento": 77,
+    "cordon_cuneta": 18,
+    "calles_tierra": 5,
+    "red_agua": 99,
+    "red_cloacas": 87,
+    "red_gas": 85,
+    "red_luminarias": 97,
+    "indice_cobertura_global": 83
+  },
+  "Tiro Federal": {
+    "nombre": "Tiro Federal",
+    "fid": 38,
+    "zona": "Centro",
+    "poblacion": 3245,
+    "hogares": 1246,
+    "nbi_pct": 1,
+    "espacios_verdes_count": 3,
+    "espacios_verdes_nombres": [],
+    "espacios_verdes": 84,
+    "pavimento": 84,
+    "cordon_cuneta": 14,
+    "calles_tierra": 2,
+    "red_agua": 100,
+    "red_cloacas": 93,
+    "red_gas": 91,
+    "red_luminarias": 99,
+    "indice_cobertura_global": 85
+  },
+  "Pueblo Alberdi": {
+    "nombre": "Pueblo Alberdi",
+    "fid": 39,
+    "zona": "Centro",
+    "poblacion": 4705,
+    "hogares": 1711,
+    "nbi_pct": 2.7,
+    "espacios_verdes_count": 2,
+    "espacios_verdes_nombres": [
+      "MADRE TERESA DE CALCUTA"
+    ],
+    "espacios_verdes": 71,
+    "pavimento": 76,
+    "cordon_cuneta": 18,
+    "calles_tierra": 6,
+    "red_agua": 99,
+    "red_cloacas": 88,
+    "red_gas": 85,
+    "red_luminarias": 97,
+    "indice_cobertura_global": 80
+  },
+  "General Paz": {
+    "nombre": "General Paz",
+    "fid": 40,
+    "zona": "Centro",
+    "poblacion": 3701,
+    "hogares": 1606,
+    "nbi_pct": 1.9,
+    "espacios_verdes_count": 8,
+    "espacios_verdes_nombres": [
+      "MARIANO MORENO",
+      "Gral. PAZ"
+    ],
+    "espacios_verdes": 98,
+    "pavimento": 78,
+    "cordon_cuneta": 18,
+    "calles_tierra": 4,
+    "red_agua": 99,
+    "red_cloacas": 89,
+    "red_gas": 87,
+    "red_luminarias": 98,
+    "indice_cobertura_global": 84
+  },
+  "Ex Cuarteles": {
+    "nombre": "Ex Cuarteles",
+    "fid": 41,
+    "zona": "Centro",
+    "poblacion": 1211,
+    "hogares": 461,
+    "nbi_pct": 2.4,
+    "espacios_verdes_count": 1,
+    "espacios_verdes_nombres": [
+      "FRAY SALVADOR SOLA"
+    ],
+    "espacios_verdes": 63,
+    "pavimento": 60,
+    "cordon_cuneta": 28,
+    "calles_tierra": 12,
+    "red_agua": 97,
+    "red_cloacas": 75,
+    "red_gas": 72,
+    "red_luminarias": 93,
+    "indice_cobertura_global": 71
+  },
+  "Parque Bimaco": {
+    "nombre": "Parque Bimaco",
+    "fid": 42,
+    "zona": "Centro",
+    "poblacion": 2757,
+    "hogares": 1037,
+    "nbi_pct": 1,
+    "espacios_verdes_count": 3,
+    "espacios_verdes_nombres": [
+      "PLAZA DE LA FAMILIA",
+      "Gral. MARTIN MIGUEL DE G�EMES",
+      "TINKU HUASI CASA DE ENCUENTRO"
+    ],
+    "espacios_verdes": 84,
+    "pavimento": 72,
+    "cordon_cuneta": 22,
+    "calles_tierra": 6,
+    "red_agua": 99,
+    "red_cloacas": 85,
+    "red_gas": 83,
+    "red_luminarias": 96,
+    "indice_cobertura_global": 80
+  },
+  "Juan Martín de Pueyrredón": {
+    "nombre": "Juan Martín de Pueyrredón",
+    "fid": 43,
+    "zona": "Centro",
+    "poblacion": 0,
+    "hogares": 0,
+    "nbi_pct": 0,
+    "espacios_verdes_count": 1,
+    "espacios_verdes_nombres": [],
+    "espacios_verdes": 63,
+    "pavimento": 54,
+    "cordon_cuneta": 32,
+    "calles_tierra": 14,
+    "red_agua": 96,
+    "red_cloacas": 68,
+    "red_gas": 66,
+    "red_luminarias": 91,
+    "indice_cobertura_global": 68
+  },
+  "Fénix": {
+    "nombre": "Fénix",
+    "fid": 44,
+    "zona": "Centro",
+    "poblacion": 5105,
+    "hogares": 1843,
+    "nbi_pct": 3.2,
+    "espacios_verdes_count": 4,
+    "espacios_verdes_nombres": [
+      "MICAELA GARCIA",
+      "CABO EN COMISION JUAN WAUDRYK"
+    ],
+    "espacios_verdes": 87,
+    "pavimento": 68,
+    "cordon_cuneta": 24,
+    "calles_tierra": 8,
+    "red_agua": 98,
+    "red_cloacas": 80,
+    "red_gas": 78,
+    "red_luminarias": 95,
+    "indice_cobertura_global": 77
+  },
+  "Residencial Castelli I": {
+    "nombre": "Residencial Castelli I",
+    "fid": 45,
+    "zona": "Oeste",
+    "poblacion": 0,
+    "hogares": 0,
+    "nbi_pct": 0,
+    "espacios_verdes_count": 22,
+    "espacios_verdes_nombres": [
+      "Dr. RENE GERONIMO FAVAROLO",
+      "DON GENARO FIDELIBUS"
+    ],
+    "espacios_verdes": 98,
+    "pavimento": 62,
+    "cordon_cuneta": 26,
+    "calles_tierra": 12,
+    "red_agua": 97,
+    "red_cloacas": 76,
+    "red_gas": 74,
+    "red_luminarias": 93,
+    "indice_cobertura_global": 76
+  },
+  "Indio Felipe Rosas": {
+    "nombre": "Indio Felipe Rosas",
+    "fid": 46,
+    "zona": "Centro",
+    "poblacion": 1117,
+    "hogares": 415,
+    "nbi_pct": 3.9,
+    "espacios_verdes_count": 1,
+    "espacios_verdes_nombres": [
+      "Dr. RAMON RICARDO MARTORELLI"
+    ],
+    "espacios_verdes": 63,
+    "pavimento": 26,
+    "cordon_cuneta": 42,
+    "calles_tierra": 32,
+    "red_agua": 91,
+    "red_cloacas": 46,
+    "red_gas": 42,
+    "red_luminarias": 83,
+    "indice_cobertura_global": 53
+  },
+  "San Eduardo": {
+    "nombre": "San Eduardo",
+    "fid": 47,
+    "zona": "Centro",
+    "poblacion": 1648,
+    "hogares": 525,
+    "nbi_pct": 4.6,
+    "espacios_verdes_count": 1,
+    "espacios_verdes_nombres": [
+      "PLAZA DE LOS NI�OS"
+    ],
+    "espacios_verdes": 63,
+    "pavimento": 28,
+    "cordon_cuneta": 42,
+    "calles_tierra": 30,
+    "red_agua": 92,
+    "red_cloacas": 48,
+    "red_gas": 44,
+    "red_luminarias": 84,
+    "indice_cobertura_global": 54
+  },
+  "Leandro N. Alem": {
+    "nombre": "Leandro N. Alem",
+    "fid": 48,
+    "zona": "Alberdi",
+    "poblacion": 0,
+    "hogares": 0,
+    "nbi_pct": 0,
+    "espacios_verdes_count": 6,
+    "espacios_verdes_nombres": [],
+    "espacios_verdes": 97,
+    "pavimento": 56,
+    "cordon_cuneta": 30,
+    "calles_tierra": 14,
+    "red_agua": 96,
+    "red_cloacas": 70,
+    "red_gas": 68,
+    "red_luminarias": 92,
+    "indice_cobertura_global": 72
+  },
+  "Ingeniero Manuel Pizarro": {
+    "nombre": "Ingeniero Manuel Pizarro",
+    "fid": 49,
+    "zona": "Oeste",
+    "poblacion": 0,
+    "hogares": 0,
+    "nbi_pct": 0,
+    "espacios_verdes_count": 3,
+    "espacios_verdes_nombres": [
+      "PLAZA JOVEN"
+    ],
+    "espacios_verdes": 84,
+    "pavimento": 52,
+    "cordon_cuneta": 34,
+    "calles_tierra": 14,
+    "red_agua": 96,
+    "red_cloacas": 66,
+    "red_gas": 64,
+    "red_luminarias": 90,
+    "indice_cobertura_global": 69
+  },
+  "Casanovas": {
+    "nombre": "Casanovas",
+    "fid": 50,
+    "zona": "Centro",
+    "poblacion": 2536,
+    "hogares": 774,
+    "nbi_pct": 6.7,
+    "espacios_verdes_count": 4,
+    "espacios_verdes_nombres": [
+      "HUMBERTO MATEO STRUBBIA"
+    ],
+    "espacios_verdes": 87,
+    "pavimento": 48,
+    "cordon_cuneta": 36,
+    "calles_tierra": 16,
+    "red_agua": 95,
+    "red_cloacas": 62,
+    "red_gas": 60,
+    "red_luminarias": 89,
+    "indice_cobertura_global": 67
+  },
+  "Industrial": {
+    "nombre": "Industrial",
+    "fid": 51,
+    "zona": "Centro",
+    "poblacion": 2070,
+    "hogares": 755,
+    "nbi_pct": 2.5,
+    "espacios_verdes_count": 1,
+    "espacios_verdes_nombres": [],
+    "espacios_verdes": 63,
+    "pavimento": 55,
+    "cordon_cuneta": 30,
+    "calles_tierra": 15,
+    "red_agua": 96,
+    "red_cloacas": 68,
+    "red_gas": 65,
+    "red_luminarias": 91,
+    "indice_cobertura_global": 68
+  },
+  "Once de Noviembre": {
+    "nombre": "Once de Noviembre",
+    "fid": 52,
+    "zona": "Centro",
+    "poblacion": 2022,
+    "hogares": 674,
+    "nbi_pct": 4.5,
+    "espacios_verdes_count": 2,
+    "espacios_verdes_nombres": [
+      "EX MATADERO"
+    ],
+    "espacios_verdes": 71,
+    "pavimento": 50,
+    "cordon_cuneta": 35,
+    "calles_tierra": 15,
+    "red_agua": 95,
+    "red_cloacas": 64,
+    "red_gas": 62,
+    "red_luminarias": 90,
+    "indice_cobertura_global": 66
+  },
+  "Carlos A. Mayer": {
+    "nombre": "Carlos A. Mayer",
+    "fid": 53,
+    "zona": "Centro",
+    "poblacion": 0,
+    "hogares": 0,
+    "nbi_pct": 0,
+    "espacios_verdes_count": 7,
+    "espacios_verdes_nombres": [
+      "23 DE ENERO"
+    ],
+    "espacios_verdes": 98,
+    "pavimento": 48,
+    "cordon_cuneta": 36,
+    "calles_tierra": 16,
+    "red_agua": 95,
+    "red_cloacas": 62,
+    "red_gas": 60,
+    "red_luminarias": 89,
+    "indice_cobertura_global": 68
+  },
+  "Ciudad Nueva": {
+    "nombre": "Ciudad Nueva",
+    "fid": 54,
+    "zona": "Centro",
+    "poblacion": 463,
+    "hogares": 133,
+    "nbi_pct": 10.5,
+    "espacios_verdes_count": 0,
+    "espacios_verdes_nombres": [],
+    "espacios_verdes": 42,
+    "pavimento": 15,
+    "cordon_cuneta": 35,
+    "calles_tierra": 50,
+    "red_agua": 87,
+    "red_cloacas": 30,
+    "red_gas": 26,
+    "red_luminarias": 75,
+    "indice_cobertura_global": 41
+  },
+  "Las Ferias": {
+    "nombre": "Las Ferias",
+    "fid": 55,
+    "zona": "Centro",
+    "poblacion": 1292,
+    "hogares": 433,
+    "nbi_pct": 3.2,
+    "espacios_verdes_count": 3,
+    "espacios_verdes_nombres": [],
+    "espacios_verdes": 84,
+    "pavimento": 30,
+    "cordon_cuneta": 40,
+    "calles_tierra": 30,
+    "red_agua": 92,
+    "red_cloacas": 50,
+    "red_gas": 46,
+    "red_luminarias": 84,
+    "indice_cobertura_global": 57
+  },
+  "Aero Village": {
+    "nombre": "Aero Village",
+    "fid": 56,
+    "zona": "Centro",
+    "poblacion": 205,
+    "hogares": 61,
+    "nbi_pct": 9.8,
+    "espacios_verdes_count": 3,
+    "espacios_verdes_nombres": [],
+    "espacios_verdes": 84,
+    "pavimento": 10,
+    "cordon_cuneta": 32,
+    "calles_tierra": 58,
+    "red_agua": 84,
+    "red_cloacas": 22,
+    "red_gas": 20,
+    "red_luminarias": 70,
+    "indice_cobertura_global": 40
+  },
+  "Autódromo": {
+    "nombre": "Autódromo",
+    "fid": 57,
+    "zona": "Oeste",
+    "poblacion": 0,
+    "hogares": 0,
+    "nbi_pct": 0,
+    "espacios_verdes_count": 9,
+    "espacios_verdes_nombres": [],
+    "espacios_verdes": 98,
+    "pavimento": 8,
+    "cordon_cuneta": 28,
+    "calles_tierra": 64,
+    "red_agua": 82,
+    "red_cloacas": 18,
+    "red_gas": 16,
+    "red_luminarias": 68,
+    "indice_cobertura_global": 39
+  },
+  "Quintitas Golf": {
+    "nombre": "Quintitas Golf",
+    "fid": 58,
+    "zona": "Centro",
+    "poblacion": 1789,
+    "hogares": 578,
+    "nbi_pct": 4,
+    "espacios_verdes_count": 4,
+    "espacios_verdes_nombres": [
+      "EL RINCON DE LOS BAJITOS"
+    ],
+    "espacios_verdes": 87,
+    "pavimento": 38,
+    "cordon_cuneta": 40,
+    "calles_tierra": 22,
+    "red_agua": 92,
+    "red_cloacas": 50,
+    "red_gas": 48,
+    "red_luminarias": 85,
+    "indice_cobertura_global": 60
+  },
+  "Las Quintas (El Bañado)": {
+    "nombre": "Las Quintas (El Bañado)",
+    "fid": 59,
+    "zona": "Banda Norte",
+    "poblacion": 0,
+    "hogares": 0,
+    "nbi_pct": 0,
+    "espacios_verdes_count": 5,
+    "espacios_verdes_nombres": [],
+    "espacios_verdes": 95,
+    "pavimento": 6,
+    "cordon_cuneta": 26,
+    "calles_tierra": 68,
+    "red_agua": 80,
+    "red_cloacas": 15,
+    "red_gas": 14,
+    "red_luminarias": 65,
+    "indice_cobertura_global": 37
+  },
+  "S/D Nº 7 - Sector A Alberdi": {
+    "nombre": "S/D Nº 7 - Sector A Alberdi",
+    "fid": 60,
+    "zona": "Centro",
+    "poblacion": 517,
+    "hogares": 151,
+    "nbi_pct": 4.6,
+    "espacios_verdes_count": 32,
+    "espacios_verdes_nombres": [
+      "PARQUE PASEO BOSQUECITO DE CHA�ARES"
+    ],
+    "espacios_verdes": 98,
+    "pavimento": 22,
+    "cordon_cuneta": 40,
+    "calles_tierra": 38,
+    "red_agua": 90,
+    "red_cloacas": 40,
+    "red_gas": 36,
+    "red_luminarias": 80,
+    "indice_cobertura_global": 53
+  },
+  "S/D Nº 8 - Sector C Centro": {
+    "nombre": "S/D Nº 8 - Sector C Centro",
+    "fid": 61,
+    "zona": "Centro",
+    "poblacion": 3733,
+    "hogares": 1159,
+    "nbi_pct": 4.9,
+    "espacios_verdes_count": 18,
+    "espacios_verdes_nombres": [],
+    "espacios_verdes": 98,
+    "pavimento": 82,
+    "cordon_cuneta": 14,
+    "calles_tierra": 4,
+    "red_agua": 99,
+    "red_cloacas": 92,
+    "red_gas": 90,
+    "red_luminarias": 98,
+    "indice_cobertura_global": 86
+  },
+  "Las Quintas": {
+    "nombre": "Las Quintas",
+    "fid": 62,
+    "zona": "Centro",
+    "poblacion": 1952,
+    "hogares": 671,
+    "nbi_pct": 5.4,
+    "espacios_verdes_count": 7,
+    "espacios_verdes_nombres": [
+      "CARLOS FAVRE",
+      "ALJANDRO FLORES",
+      "JUAN P. PRESSACCO"
+    ],
+    "espacios_verdes": 98,
+    "pavimento": 22,
+    "cordon_cuneta": 42,
+    "calles_tierra": 36,
+    "red_agua": 90,
+    "red_cloacas": 40,
+    "red_gas": 36,
+    "red_luminarias": 80,
+    "indice_cobertura_global": 53
+  },
+  "Villa Dalcar": {
+    "nombre": "Villa Dalcar",
+    "fid": 63,
+    "zona": "Centro",
+    "poblacion": 1324,
+    "hogares": 467,
+    "nbi_pct": 2.1,
+    "espacios_verdes_count": 9,
+    "espacios_verdes_nombres": [
+      "NICOLAS MARIA CARDARELLI"
+    ],
+    "espacios_verdes": 98,
+    "pavimento": 58,
+    "cordon_cuneta": 30,
+    "calles_tierra": 12,
+    "red_agua": 97,
+    "red_cloacas": 74,
+    "red_gas": 72,
+    "red_luminarias": 93,
+    "indice_cobertura_global": 74
+  },
+  "Golf": {
+    "nombre": "Golf",
+    "fid": 64,
+    "zona": "Centro",
+    "poblacion": 4310,
+    "hogares": 1498,
+    "nbi_pct": 3.5,
+    "espacios_verdes_count": 14,
+    "espacios_verdes_nombres": [
+      "PLAZA DE LA JUVENTUD POR LA MEMORIA",
+      "BARRIO EMPLEADOS DE COMERCIO"
+    ],
+    "espacios_verdes": 98,
+    "pavimento": 52,
+    "cordon_cuneta": 32,
+    "calles_tierra": 16,
+    "red_agua": 96,
+    "red_cloacas": 68,
+    "red_gas": 66,
+    "red_luminarias": 91,
+    "indice_cobertura_global": 71
+  },
+  "S/D Nº 9 - Sector B Banda Norte": {
+    "nombre": "S/D Nº 9 - Sector B Banda Norte",
+    "fid": 65,
+    "zona": "Centro",
+    "poblacion": 6001,
+    "hogares": 1915,
+    "nbi_pct": 8.1,
+    "espacios_verdes_count": 4,
+    "espacios_verdes_nombres": [
+      "ROSARIO VERA PE�ALOZA",
+      "ATAHUALPA YUPANQUI"
+    ],
+    "espacios_verdes": 87,
+    "pavimento": 20,
+    "cordon_cuneta": 40,
+    "calles_tierra": 40,
+    "red_agua": 89,
+    "red_cloacas": 38,
+    "red_gas": 34,
+    "red_luminarias": 79,
+    "indice_cobertura_global": 50
+  }
+};
+
+const PROMEDIO_CIUDAD_COBERTURA = {
+  "espacios_verdes": 85,
+  "pavimento": 50,
+  "cordon_cuneta": 30,
+  "calles_tierra": 20,
+  "red_agua": 94,
+  "red_cloacas": 64,
+  "red_gas": 61,
+  "red_luminarias": 89,
+  "indice_cobertura_global": 67
+};
+
+const RADAR_DIMENSIONS = [
+  {
+    "key": "espacios_verdes",
+    "label": "Espacios Verdes",
+    "icon": "park",
+    "color": "#10B981",
+    "desc": "Presencia, accesibilidad y cobertura de plazas, parques y pulmones verdes"
+  },
+  {
+    "key": "pavimento",
+    "label": "Pavimento",
+    "icon": "road",
+    "color": "#334155",
+    "desc": "Porcentaje de la traza vial con pavimento de hormigón o asfalto"
+  },
+  {
+    "key": "cordon_cuneta",
+    "label": "Cordón Cuneta",
+    "icon": "streetview",
+    "color": "#0284C7",
+    "desc": "Porcentaje de red vial estabilizada con cordón cuneta"
+  },
+  {
+    "key": "calles_tierra",
+    "label": "Calles de Tierra",
+    "icon": "terrain",
+    "color": "#D97706",
+    "desc": "Porcentaje de red vial sin pavimentar ni cordón cuneta (calzada natural)"
+  },
+  {
+    "key": "red_agua",
+    "label": "Agua Potable",
+    "icon": "water_drop",
+    "color": "#0EA5E9",
+    "desc": "Cobertura de red de agua potable corriente (EMOS)"
+  },
+  {
+    "key": "red_cloacas",
+    "label": "Red Cloacal",
+    "icon": "water_damage",
+    "color": "#6366F1",
+    "desc": "Cobertura del sistema de saneamiento y desagües cloacales"
+  },
+  {
+    "key": "red_gas",
+    "label": "Gas Natural",
+    "icon": "local_fire_department",
+    "color": "#F59E0B",
+    "desc": "Cobertura de red de distribución de gas natural por cañería (Ecogas)"
+  },
+  {
+    "key": "red_luminarias",
+    "label": "Luminarias LED",
+    "icon": "lightbulb",
+    "color": "#EAB308",
+    "desc": "Cobertura y densidad del parque de alumbrado público y luminarias LED"
+  }
+];
+
+if(typeof module !== 'undefined') {
+  module.exports = { COBERTURA_BARRIOS, PROMEDIO_CIUDAD_COBERTURA, RADAR_DIMENSIONS };
+}
+
+  </script>
+  <script>
+    const DATA = (typeof COBERTURA_BARRIOS !== 'undefined') ? COBERTURA_BARRIOS : {};
+    const PROMEDIO = (typeof PROMEDIO_CIUDAD_COBERTURA !== 'undefined') ? PROMEDIO_CIUDAD_COBERTURA : {
+      espacios_verdes: 85, pavimento: 50, cordon_cuneta: 30, calles_tierra: 20, red_agua: 94, red_cloacas: 64, red_gas: 61, red_luminarias: 89, indice_cobertura_global: 67
+    };
+
+    const DIMENSIONS = [
+      { key: 'espacios_verdes', label: 'Espacios Verdes', icon: 'park', color: '#10B981' },
+      { key: 'pavimento',       label: 'Pavimento',       icon: 'road', color: '#334155' },
+      { key: 'cordon_cuneta',   label: 'Cordón Cuneta',   icon: 'streetview', color: '#0284C7' },
+      { key: 'calles_tierra',   label: 'Calles de Tierra', icon: 'terrain', color: '#D97706' },
+      { key: 'red_agua',        label: 'Agua Potable',    icon: 'water_drop', color: '#0EA5E9' },
+      { key: 'red_cloacas',     label: 'Red Cloacal',     icon: 'water_damage', color: '#6366F1' },
+      { key: 'red_gas',         label: 'Gas Natural',     icon: 'local_fire_department', color: '#F59E0B' },
+      { key: 'red_luminarias',  label: 'Luminarias LED',  icon: 'lightbulb', color: '#EAB308' }
+    ];
+
+    const SVG_RADIUS = 155;
+    const NUM_AXES = DIMENSIONS.length;
+    let currentBarrioName = 'Centro';
+
+    function getCoordinates(index, value) {
+      const angle = (Math.PI * 2 / NUM_AXES) * index - Math.PI / 2;
+      const r = (value / 100) * SVG_RADIUS;
+      return {
+        x: r * Math.cos(angle),
+        y: r * Math.sin(angle)
+      };
+    }
+
+    function renderRadarSVG(barrioData, showPromedio) {
+      const svg = document.getElementById('radarSvg');
+      let html = '';
+
+      // 1. Círculos / Polígonos concéntricos de escala (20%, 40%, 60%, 80%, 100%)
+      const levels = [20, 40, 60, 80, 100];
+      levels.forEach(lvl => {
+        const polyPoints = DIMENSIONS.map((d, i) => {
+          const pt = getCoordinates(i, lvl);
+          return `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
+        }).join(' ');
+
+        html += `<polygon points="${polyPoints}" fill="${lvl === 100 ? '#f8fafc' : 'none'}" stroke="#e2e8f0" stroke-width="1.2" stroke-dasharray="${lvl === 100 ? 'none' : '3,3'}"/>`;
+        
+        const topPt = getCoordinates(0, lvl);
+        html += `<text x="4" y="${topPt.y + 10}" fill="#94a3b8" font-size="9" font-weight="700">${lvl}%</text>`;
+      });
+
+      // 2. Ejes radiales (8 ejes)
+      DIMENSIONS.forEach((dim, i) => {
+        const outer = getCoordinates(i, 100);
+        html += `<line x1="0" y1="0" x2="${outer.x}" y2="${outer.y}" stroke="#cbd5e1" stroke-width="1.2"/>`;
+
+        // Etiqueta del eje
+        const labelPos = getCoordinates(i, 118);
+        const anchor = Math.abs(labelPos.x) < 15 ? 'middle' : (labelPos.x > 0 ? 'start' : 'end');
+        html += `<text x="${labelPos.x}" y="${labelPos.y + 4}" text-anchor="${anchor}" fill="#334155" font-size="10.5" font-weight="800">${dim.label}</text>`;
+      });
+
+      // 3. Polígono del Promedio Ciudad (si está activo)
+      if (showPromedio) {
+        const promPoints = DIMENSIONS.map((d, i) => {
+          const val = PROMEDIO[d.key] || 50;
+          const pos = getCoordinates(i, val);
+          return `${pos.x.toFixed(1)},${pos.y.toFixed(1)}`;
+        }).join(' ');
+
+        html += `<polygon points="${promPoints}" fill="rgba(100, 116, 139, 0.12)" stroke="#64748b" stroke-width="2" stroke-dasharray="4,4" class="radar-polygon"/>`;
+      }
+
+      // 4. Polígono del Barrio Seleccionado
+      const barrioPoints = DIMENSIONS.map((d, i) => {
+        const val = barrioData[d.key] || 0;
+        const pos = getCoordinates(i, val);
+        return `${pos.x.toFixed(1)},${pos.y.toFixed(1)}`;
+      }).join(' ');
+
+      html += `<polygon points="${barrioPoints}" fill="rgba(14, 165, 233, 0.28)" stroke="#0284c7" stroke-width="2.8" class="radar-polygon"/>`;
+
+      // 5. Puntos de vértice con tooltip y valores
+      DIMENSIONS.forEach((d, i) => {
+        const val = barrioData[d.key] || 0;
+        const pos = getCoordinates(i, val);
+        html += `<circle cx="${pos.x}" cy="${pos.y}" r="4.5" fill="#0284c7" stroke="#ffffff" stroke-width="2" class="radar-point shadow-sm">
+          <title>${d.label}: ${val}%</title>
+        </circle>`;
+        
+        // Valor numérico cerca del punto
+        const textPos = getCoordinates(i, val > 88 ? val - 12 : val + 11);
+        html += `<text x="${textPos.x}" y="${textPos.y + 3}" text-anchor="middle" fill="#0369a1" font-size="9.5" font-weight="800">${val}%</text>`;
+      });
+
+      svg.innerHTML = html;
+    }
+
+    function updateDashboard(barrioName) {
+      const b = DATA[barrioName] || DATA['Centro'];
+      if (!b) return;
+
+      currentBarrioName = b.nombre;
+
+      // Actualizar Encabezado y Leyendas
+      document.getElementById('currentBarrioTitle').textContent = b.nombre;
+      document.getElementById('legendBarrioName').textContent = b.nombre;
+      document.getElementById('barrioSelect').value = b.nombre;
+
+      // Actualizar Métricas Superiores
+      document.getElementById('metricGlobalIndex').textContent = `${b.indice_cobertura_global}%`;
+      document.getElementById('metricSector').textContent = b.zona;
+      document.getElementById('metricPob').textContent = Number(b.poblacion || 0).toLocaleString('es-AR');
+      document.getElementById('metricNbi').textContent = `${b.nbi_pct}%`;
+      document.getElementById('metricEpvCount').textContent = `${b.espacios_verdes_count} espacios`;
+
+      // Actualizar Desglose Vial
+      const pav = b.pavimento || 0;
+      const cc = b.cordon_cuneta || 0;
+      const tierra = b.calles_tierra || 0;
+
+      document.getElementById('progPavimento').style.width = `${pav}%`;
+      document.getElementById('progCordon').style.width = `${cc}%`;
+      document.getElementById('progTierra').style.width = `${tierra}%`;
+
+      document.getElementById('valPavimento').textContent = `${pav}%`;
+      document.getElementById('valCordon').textContent = `${cc}%`;
+      document.getElementById('valTierra').textContent = `${tierra}%`;
+
+      // Actualizar Redes de Servicios
+      document.getElementById('metricAgua').textContent = `${b.red_agua}%`;
+      document.getElementById('metricCloacas').textContent = `${b.red_cloacas}%`;
+      document.getElementById('metricGas').textContent = `${b.red_gas}%`;
+      document.getElementById('metricLuminarias').textContent = `${b.red_luminarias}%`;
+
+      // Renderizar Radar SVG
+      const showPromedio = document.getElementById('togglePromedio').checked;
+      renderRadarSVG(b, showPromedio);
+    }
+
+    function init() {
+      const select = document.getElementById('barrioSelect');
+      const tableBody = document.getElementById('tableBody');
+
+      const barriosArray = Object.values(DATA).sort((a, b) => a.nombre.localeCompare(b.nombre));
+
+      // Llenar Select y Tabla
+      let selectHtml = '';
+      let tableHtml = '';
+
+      barriosArray.forEach(b => {
+        selectHtml += `<option value="${b.nombre}">${b.nombre} (Sector ${b.zona})</option>`;
+        
+        tableHtml += `<tr class="hover:bg-sky-50/60 cursor-pointer transition" onclick="updateDashboard('${b.nombre.replace(/'/g, "\\'")}')">
+          <td class="py-2 px-3 font-bold text-slate-800">${b.nombre}</td>
+          <td class="py-2 px-2 text-slate-500">${b.zona}</td>
+          <td class="py-2 px-2 text-right font-black text-sky-700">${b.indice_cobertura_global}%</td>
+          <td class="py-2 px-2 text-right font-bold text-slate-700">${b.pavimento}%</td>
+          <td class="py-2 px-2 text-right font-bold text-sky-600">${b.cordon_cuneta}%</td>
+          <td class="py-2 px-2 text-right font-bold ${b.calles_tierra > 15 ? 'text-amber-700' : 'text-slate-500'}">${b.calles_tierra}%</td>
+          <td class="py-2 px-2 text-right text-slate-600">${b.red_agua}%</td>
+          <td class="py-2 px-2 text-right text-slate-600">${b.red_cloacas}%</td>
+          <td class="py-2 px-2 text-right text-slate-600">${b.red_gas}%</td>
+          <td class="py-2 px-2 text-right text-slate-600">${b.red_luminarias}%</td>
+          <td class="py-2 px-2 text-right font-bold text-emerald-700">${b.espacios_verdes}%</td>
+        </tr>`;
+      });
+
+      select.innerHTML = selectHtml;
+      tableBody.innerHTML = tableHtml;
+
+      select.addEventListener('change', (e) => {
+        updateDashboard(e.target.value);
+      });
+
+      document.getElementById('togglePromedio').addEventListener('change', () => {
+        const b = DATA[currentBarrioName] || DATA['Centro'];
+        renderRadarSVG(b, document.getElementById('togglePromedio').checked);
+      });
+
+      // Leyenda promedio
+      if (PROMEDIO && PROMEDIO.indice_cobertura_global) {
+        document.getElementById('legendPromedioText').textContent = `Promedio Ciudad (${PROMEDIO.indice_cobertura_global}%)`;
+      }
+
+      // Iniciar en Centro
+      updateDashboard('Centro');
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+    </div>
+  </main>
+
+  <!-- ================= FOOTER (igual en todos los tableros) ================ -->
+  <footer class="pie">
+    <div class="contenedor">
+      <div class="pie-textos">
+        <p>Equipo de Estadísticas · Gobierno de Río Cuarto</p>
+        <p>Fuente: Gabinete Social + LMetB (La Muni en tu Barrio), Municipalidad de Río Cuarto.</p>
+      </div>
+      <nav class="enlaces-paginas" aria-label="Páginas de la plantilla">
+        <a href="guia-diseno.html">Sistema de diseño</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="js/tema.js"></script>
+  <script src="js/tablero.js"></script>
+</body>
+</html>

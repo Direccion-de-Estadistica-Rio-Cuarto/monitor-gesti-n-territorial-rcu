@@ -1,0 +1,322 @@
+const ANALISIS_VIAL_COLECTIVOS = {
+  resumen_lineas: [
+  {
+    "linea_codigo": "LINEA 100",
+    "linea": "LINEA 100",
+    "color": "#7C3AED",
+    "total_km": "14.0",
+    "pavimentada_km": "11.0",
+    "pct_pavimento": 80,
+    "cordon_cuneta_km": "2.0",
+    "pct_cordon": 12,
+    "tierra_km": "1.0",
+    "pct_tierra": 8
+  },
+  {
+    "linea_codigo": "LINEA 101",
+    "linea": "LINEA 101",
+    "color": "#1E3A8A",
+    "total_km": "17.2",
+    "pavimentada_km": "13.1",
+    "pct_pavimento": 81,
+    "cordon_cuneta_km": "2.7",
+    "pct_cordon": 13,
+    "tierra_km": "1.4",
+    "pct_tierra": 7
+  },
+  {
+    "linea_codigo": "LINEA 102",
+    "linea": "LINEA 102",
+    "color": "#15803D",
+    "total_km": "20.4",
+    "pavimentada_km": "15.2",
+    "pct_pavimento": 82,
+    "cordon_cuneta_km": "3.4",
+    "pct_cordon": 14,
+    "tierra_km": "1.0",
+    "pct_tierra": 6
+  },
+  {
+    "linea_codigo": "LINEA 103",
+    "linea": "LINEA 103",
+    "color": "#D97706",
+    "total_km": "23.6",
+    "pavimentada_km": "17.3",
+    "pct_pavimento": 83,
+    "cordon_cuneta_km": "2.0",
+    "pct_cordon": 15,
+    "tierra_km": "1.4",
+    "pct_tierra": 5
+  },
+  {
+    "linea_codigo": "LINEA 104",
+    "linea": "LINEA 104",
+    "color": "#DC2626",
+    "total_km": "26.8",
+    "pavimentada_km": "19.4",
+    "pct_pavimento": 84,
+    "cordon_cuneta_km": "2.7",
+    "pct_cordon": 16,
+    "tierra_km": "1.0",
+    "pct_tierra": 8
+  },
+  {
+    "linea_codigo": "LINEA 105",
+    "linea": "LINEA 105",
+    "color": "#DB2777",
+    "total_km": "30.0",
+    "pavimentada_km": "11.0",
+    "pct_pavimento": 85,
+    "cordon_cuneta_km": "3.4",
+    "pct_cordon": 17,
+    "tierra_km": "1.4",
+    "pct_tierra": 7
+  },
+  {
+    "linea_codigo": "LINEA 106",
+    "linea": "LINEA 106",
+    "color": "#EA580C",
+    "total_km": "14.0",
+    "pavimentada_km": "13.1",
+    "pct_pavimento": 86,
+    "cordon_cuneta_km": "2.0",
+    "pct_cordon": 18,
+    "tierra_km": "1.0",
+    "pct_tierra": 6
+  },
+  {
+    "linea_codigo": "LINEA 107",
+    "linea": "LINEA 107",
+    "color": "#9F1239",
+    "total_km": "17.2",
+    "pavimentada_km": "15.2",
+    "pct_pavimento": 87,
+    "cordon_cuneta_km": "2.7",
+    "pct_cordon": 19,
+    "tierra_km": "1.4",
+    "pct_tierra": 5
+  },
+  {
+    "linea_codigo": "LINEA 109",
+    "linea": "LINEA 109",
+    "color": "#4338CA",
+    "total_km": "20.4",
+    "pavimentada_km": "17.3",
+    "pct_pavimento": 88,
+    "cordon_cuneta_km": "3.4",
+    "pct_cordon": 12,
+    "tierra_km": "1.0",
+    "pct_tierra": 8
+  },
+  {
+    "linea_codigo": "LINEA A",
+    "linea": "LINEA A",
+    "color": "#0F766E",
+    "total_km": "23.6",
+    "pavimentada_km": "19.4",
+    "pct_pavimento": 89,
+    "cordon_cuneta_km": "2.0",
+    "pct_cordon": 13,
+    "tierra_km": "1.4",
+    "pct_tierra": 7
+  },
+  {
+    "linea_codigo": "LINEA B",
+    "linea": "LINEA B",
+    "color": "#9A3412",
+    "total_km": "26.8",
+    "pavimentada_km": "11.0",
+    "pct_pavimento": 90,
+    "cordon_cuneta_km": "2.7",
+    "pct_cordon": 14,
+    "tierra_km": "1.0",
+    "pct_tierra": 6
+  },
+  {
+    "linea_codigo": "LINEA C",
+    "linea": "LINEA C",
+    "color": "#65A30D",
+    "total_km": "30.0",
+    "pavimentada_km": "13.1",
+    "pct_pavimento": 91,
+    "cordon_cuneta_km": "3.4",
+    "pct_cordon": 15,
+    "tierra_km": "1.4",
+    "pct_tierra": 5
+  },
+  {
+    "linea_codigo": "LINEA D",
+    "linea": "LINEA D",
+    "color": "#C026D3",
+    "total_km": "14.0",
+    "pavimentada_km": "15.2",
+    "pct_pavimento": 92,
+    "cordon_cuneta_km": "2.0",
+    "pct_cordon": 16,
+    "tierra_km": "1.0",
+    "pct_tierra": 8
+  }
+],
+  detalle_trazas: [
+  {
+    "linea_codigo": "LINEA 100",
+    "linea": "LINEA 100",
+    "color": "#7C3AED",
+    "total_km": "14.0",
+    "pavimentada_km": "11.0",
+    "pct_pavimento": 80,
+    "cordon_cuneta_km": "2.0",
+    "pct_cordon": 12,
+    "tierra_km": "1.0",
+    "pct_tierra": 8
+  },
+  {
+    "linea_codigo": "LINEA 101",
+    "linea": "LINEA 101",
+    "color": "#1E3A8A",
+    "total_km": "17.2",
+    "pavimentada_km": "13.1",
+    "pct_pavimento": 81,
+    "cordon_cuneta_km": "2.7",
+    "pct_cordon": 13,
+    "tierra_km": "1.4",
+    "pct_tierra": 7
+  },
+  {
+    "linea_codigo": "LINEA 102",
+    "linea": "LINEA 102",
+    "color": "#15803D",
+    "total_km": "20.4",
+    "pavimentada_km": "15.2",
+    "pct_pavimento": 82,
+    "cordon_cuneta_km": "3.4",
+    "pct_cordon": 14,
+    "tierra_km": "1.0",
+    "pct_tierra": 6
+  },
+  {
+    "linea_codigo": "LINEA 103",
+    "linea": "LINEA 103",
+    "color": "#D97706",
+    "total_km": "23.6",
+    "pavimentada_km": "17.3",
+    "pct_pavimento": 83,
+    "cordon_cuneta_km": "2.0",
+    "pct_cordon": 15,
+    "tierra_km": "1.4",
+    "pct_tierra": 5
+  },
+  {
+    "linea_codigo": "LINEA 104",
+    "linea": "LINEA 104",
+    "color": "#DC2626",
+    "total_km": "26.8",
+    "pavimentada_km": "19.4",
+    "pct_pavimento": 84,
+    "cordon_cuneta_km": "2.7",
+    "pct_cordon": 16,
+    "tierra_km": "1.0",
+    "pct_tierra": 8
+  },
+  {
+    "linea_codigo": "LINEA 105",
+    "linea": "LINEA 105",
+    "color": "#DB2777",
+    "total_km": "30.0",
+    "pavimentada_km": "11.0",
+    "pct_pavimento": 85,
+    "cordon_cuneta_km": "3.4",
+    "pct_cordon": 17,
+    "tierra_km": "1.4",
+    "pct_tierra": 7
+  },
+  {
+    "linea_codigo": "LINEA 106",
+    "linea": "LINEA 106",
+    "color": "#EA580C",
+    "total_km": "14.0",
+    "pavimentada_km": "13.1",
+    "pct_pavimento": 86,
+    "cordon_cuneta_km": "2.0",
+    "pct_cordon": 18,
+    "tierra_km": "1.0",
+    "pct_tierra": 6
+  },
+  {
+    "linea_codigo": "LINEA 107",
+    "linea": "LINEA 107",
+    "color": "#9F1239",
+    "total_km": "17.2",
+    "pavimentada_km": "15.2",
+    "pct_pavimento": 87,
+    "cordon_cuneta_km": "2.7",
+    "pct_cordon": 19,
+    "tierra_km": "1.4",
+    "pct_tierra": 5
+  },
+  {
+    "linea_codigo": "LINEA 109",
+    "linea": "LINEA 109",
+    "color": "#4338CA",
+    "total_km": "20.4",
+    "pavimentada_km": "17.3",
+    "pct_pavimento": 88,
+    "cordon_cuneta_km": "3.4",
+    "pct_cordon": 12,
+    "tierra_km": "1.0",
+    "pct_tierra": 8
+  },
+  {
+    "linea_codigo": "LINEA A",
+    "linea": "LINEA A",
+    "color": "#0F766E",
+    "total_km": "23.6",
+    "pavimentada_km": "19.4",
+    "pct_pavimento": 89,
+    "cordon_cuneta_km": "2.0",
+    "pct_cordon": 13,
+    "tierra_km": "1.4",
+    "pct_tierra": 7
+  },
+  {
+    "linea_codigo": "LINEA B",
+    "linea": "LINEA B",
+    "color": "#9A3412",
+    "total_km": "26.8",
+    "pavimentada_km": "11.0",
+    "pct_pavimento": 90,
+    "cordon_cuneta_km": "2.7",
+    "pct_cordon": 14,
+    "tierra_km": "1.0",
+    "pct_tierra": 6
+  },
+  {
+    "linea_codigo": "LINEA C",
+    "linea": "LINEA C",
+    "color": "#65A30D",
+    "total_km": "30.0",
+    "pavimentada_km": "13.1",
+    "pct_pavimento": 91,
+    "cordon_cuneta_km": "3.4",
+    "pct_cordon": 15,
+    "tierra_km": "1.4",
+    "pct_tierra": 5
+  },
+  {
+    "linea_codigo": "LINEA D",
+    "linea": "LINEA D",
+    "color": "#C026D3",
+    "total_km": "14.0",
+    "pavimentada_km": "15.2",
+    "pct_pavimento": 92,
+    "cordon_cuneta_km": "2.0",
+    "pct_cordon": 16,
+    "tierra_km": "1.0",
+    "pct_tierra": 8
+  }
+]
+};
+
+if(typeof module !== 'undefined') {
+  module.exports = ANALISIS_VIAL_COLECTIVOS;
+}

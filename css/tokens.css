@@ -60,6 +60,71 @@
   --radio: 12px;
   --espacio: 16px;
   --ancho-max: 1120px;
+
+  /* --- Categorías de Gestión Territorial --- */
+  --c-gobierno: #F2C100;
+  --c-salud: #F27C00;
+  --c-educacion: #00C96B;
+  --c-nutricion: #E63946;
+  --c-centros_integradores: #D97706;
+  --c-vecinal: #00B8A9;
+  --c-cultura: #6C63FF;
+  --c-deporte: #FF3CB2;
+  --c-ambiente: #607D8B;
+  --c-cementerio: #718096;
+  --c-nodos_transporte: #0284C7;
+  --c-ciencia_tecnologia: #2563EB;
+  --c-sociedades_estado: #0EA5E9;
+  --c-cooperativas: #14B8A6;
+  --c-seguridad: #1E40AF;
+  --c-confesionales: #4338CA;
+  --c-adultos_mayores: #9333EA;
+
+  /* --- Botón Mapa SIG --- */
+  --c-mapa-sig: #FF3CB2;
+  --c-mapa-sig-hover: #e0289b;
+  --c-mapa-sig-texto: #ffffff;
+
+  /* --- Botón Radar Barrial --- */
+  --c-radar: #F2C100;
+  --c-radar-hover: #d9ad00;
+  --c-radar-texto: #14140f;
+
+  /* --- Fecha de actualización --- */
+  --c-actualizado: #00C96B;
+
+  /* --- Capas GIS y Filtros de Mapa --- */
+  --c-barrios-layer: var(--marca);
+  --c-espacios-verdes: #10B981;
+  --c-iluminacion: #F59E0B;
+  --c-colectivos: #8B5CF6;
+  --c-semaforos: #EF4444;
+  --c-circunvalacion: #0284C7;
+  --c-pavimento: #475569;
+  --c-cordon-cuneta: #94A3B8;
+  --c-red-agua: #0284C7;
+  --c-red-cloacas: #854D0E;
+  --c-red-gas: #DC2626;
+  --c-red-luminarias: #EAB308;
+  --c-wifi: #06B6D4;
+
+  --tint-amarillo: #fdf6db;
+  --tint-naranja: #fdeddb;
+  --tint-verde: #dbf7ea;
+  --tint-rojo: #fde3e3;
+  --tint-integracion: #fef3c7;
+  --tint-teal: #d9f5f1;
+  --tint-morado: #e8e6ff;
+  --tint-magenta: #ffe4f4;
+  --tint-azulgris: #e4e9ec;
+  --tint-cemento: #edf2f7;
+  --tint-indigo: #e0e7ff;
+  --tint-transporte: #e0f2fe;
+  --tint-sky: #e0f2fe;
+  --tint-emerald: #d1fae5;
+  --tint-seguridad: #dbeafe;
+  --tint-confesional: #e0e7ff;
+  --tint-adultos: #f3e8ff;
 }
 
 /* ==========================================================================
@@ -98,9 +163,69 @@
     --serie-7: #4fa6bf;
     --serie-8: #ef6a6a;
 
-    /* --ok / --alerta / --grave: mismo valor que en modo claro. El tinte
-      del fondo se calcula con color-mix sobre la superficie del tema, así
-      que se adaptan solos — no hace falta redeclararlos acá. */
+    --c-gobierno: #F2C100;
+    --c-salud: #F27C00;
+    --c-educacion: #00C96B;
+    --c-nutricion: #E63946;
+    --c-centros_integradores: #fbbf24;
+    --c-vecinal: #00B8A9;
+    --c-cultura: #6C63FF;
+    --c-deporte: #FF3CB2;
+    --c-ambiente: #607D8B;
+    --c-cementerio: #718096;
+    --c-nodos_transporte: #38bdf8;
+    --c-ciencia_tecnologia: #2563EB;
+    --c-sociedades_estado: #0EA5E9;
+    --c-cooperativas: #14B8A6;
+    --c-seguridad: #60a5fa;
+    --c-confesionales: #818cf8;
+    --c-adultos_mayores: #c084fc;
+
+    /* --- Botón Mapa SIG --- */
+    --c-mapa-sig: #FF3CB2;
+    --c-mapa-sig-hover: #ff5ec5;
+    --c-mapa-sig-texto: #ffffff;
+
+    /* --- Botón Radar Barrial --- */
+    --c-radar: #F2C100;
+    --c-radar-hover: #ffd014;
+    --c-radar-texto: #14140f;
+
+    /* --- Fecha de actualización --- */
+    --c-actualizado: #00C96B;
+
+    /* --- Capas GIS y Filtros de Mapa --- */
+    --c-barrios-layer: var(--marca);
+    --c-espacios-verdes: #34d399;
+    --c-iluminacion: #fbbf24;
+    --c-colectivos: #a78bfa;
+    --c-semaforos: #f87171;
+    --c-circunvalacion: #38bdf8;
+    --c-pavimento: #94a3b8;
+    --c-cordon-cuneta: #cbd5e1;
+    --c-red-agua: #38bdf8;
+    --c-red-cloacas: #ca8a04;
+    --c-red-gas: #f87171;
+    --c-red-luminarias: #facc15;
+    --c-wifi: #22d3ee;
+
+    --tint-amarillo: #3c3310;
+    --tint-naranja: #3c2710;
+    --tint-verde: #103524;
+    --tint-rojo: #3a1414;
+    --tint-integracion: #451a03;
+    --tint-teal: #0f2e2a;
+    --tint-morado: #241f3d;
+    --tint-magenta: #3e1b30;
+    --tint-azulgris: #23292d;
+    --tint-cemento: #2d3748;
+    --tint-indigo: #1e293b;
+    --tint-transporte: #0c4a6e;
+    --tint-sky: #0c4a6e;
+    --tint-emerald: #064e3b;
+    --tint-seguridad: #172554;
+    --tint-confesional: #1e1b4b;
+    --tint-adultos: #3b0764;
   }
 }
 
@@ -125,7 +250,67 @@
   --serie-7: #4fa6bf;
   --serie-8: #ef6a6a;
 
-  /* --ok / --alerta / --grave: mismo valor que en modo claro. El tinte del
-    fondo se calcula con color-mix sobre la superficie del tema, así que se
-    adaptan solos. */
+  --c-gobierno: #F2C100;
+  --c-salud: #F27C00;
+  --c-educacion: #00C96B;
+  --c-nutricion: #E63946;
+  --c-centros_integradores: #fbbf24;
+  --c-vecinal: #00B8A9;
+  --c-cultura: #6C63FF;
+  --c-deporte: #FF3CB2;
+  --c-ambiente: #607D8B;
+  --c-cementerio: #718096;
+  --c-nodos_transporte: #38bdf8;
+  --c-ciencia_tecnologia: #2563EB;
+  --c-sociedades_estado: #0EA5E9;
+  --c-cooperativas: #14B8A6;
+  --c-seguridad: #60a5fa;
+  --c-confesionales: #818cf8;
+  --c-adultos_mayores: #c084fc;
+
+  /* --- Botón Mapa SIG --- */
+  --c-mapa-sig: #FF3CB2;
+  --c-mapa-sig-hover: #ff5ec5;
+  --c-mapa-sig-texto: #ffffff;
+
+  /* --- Botón Radar Barrial --- */
+  --c-radar: #F2C100;
+  --c-radar-hover: #ffd014;
+  --c-radar-texto: #14140f;
+
+  /* --- Fecha de actualización --- */
+  --c-actualizado: #00C96B;
+
+  /* --- Capas GIS y Filtros de Mapa --- */
+  --c-barrios-layer: var(--marca);
+  --c-espacios-verdes: #34d399;
+  --c-iluminacion: #fbbf24;
+  --c-colectivos: #a78bfa;
+  --c-semaforos: #f87171;
+  --c-circunvalacion: #38bdf8;
+  --c-pavimento: #94a3b8;
+  --c-cordon-cuneta: #cbd5e1;
+  --c-red-agua: #38bdf8;
+  --c-red-cloacas: #ca8a04;
+  --c-red-gas: #f87171;
+  --c-red-luminarias: #facc15;
+  --c-wifi: #22d3ee;
+
+  --tint-amarillo: #3c3310;
+  --tint-naranja: #3c2710;
+  --tint-verde: #103524;
+  --tint-rojo: #3a1414;
+  --tint-integracion: #451a03;
+  --tint-teal: #0f2e2a;
+  --tint-morado: #241f3d;
+  --tint-magenta: #3e1b30;
+  --tint-azulgris: #23292d;
+  --tint-cemento: #2d3748;
+  --tint-indigo: #1e293b;
+  --tint-transporte: #0c4a6e;
+  --tint-sky: #0c4a6e;
+  --tint-emerald: #064e3b;
+  --tint-seguridad: #172554;
+  --tint-confesional: #1e1b4b;
+  --tint-adultos: #3b0764;
 }
