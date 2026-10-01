@@ -1430,3 +1430,40 @@ const COBERTURA_BARRIOS = {
     "semaforos_count": 0
   }
 };
+
+// Aliases para compatibilidad con nomenclatura estandarizada 2026
+if (typeof COBERTURA_BARRIOS !== 'undefined') {
+  if (!COBERTURA_BARRIOS["Excuarteles"] && COBERTURA_BARRIOS["Ex Cuarteles"]) {
+    COBERTURA_BARRIOS["Excuarteles"] = { ...COBERTURA_BARRIOS["Ex Cuarteles"], nombre: "Excuarteles" };
+  }
+  if (!COBERTURA_BARRIOS["General San Martín"] && COBERTURA_BARRIOS["San Martín"]) {
+    COBERTURA_BARRIOS["General San Martín"] = { ...COBERTURA_BARRIOS["San Martín"], nombre: "General San Martín" };
+  }
+  if (!COBERTURA_BARRIOS["Doctor Carlos Mayer"] && COBERTURA_BARRIOS["Carlos A. Mayer"]) {
+    COBERTURA_BARRIOS["Doctor Carlos Mayer"] = { ...COBERTURA_BARRIOS["Carlos A. Mayer"], nombre: "Doctor Carlos Mayer" };
+  }
+  if (!COBERTURA_BARRIOS["San José de Calasanz"] && COBERTURA_BARRIOS["José de Calasanz"]) {
+    COBERTURA_BARRIOS["San José de Calasanz"] = { ...COBERTURA_BARRIOS["José de Calasanz"], nombre: "San José de Calasanz" };
+  }
+  if (!COBERTURA_BARRIOS["General Güemes"] && COBERTURA_BARRIOS["Güemes"]) {
+    COBERTURA_BARRIOS["General Güemes"] = { ...COBERTURA_BARRIOS["Güemes"], nombre: "General Güemes" };
+  }
+  if (!COBERTURA_BARRIOS["S/D N.º 1 - Sector A Alberdi"] && COBERTURA_BARRIOS["S/D Nº 1 - Sector A Alberdi"]) {
+    COBERTURA_BARRIOS["S/D N.º 1 - Sector A Alberdi"] = { ...COBERTURA_BARRIOS["S/D Nº 1 - Sector A Alberdi"], nombre: "S/D N.º 1 - Sector A Alberdi" };
+  }
+  if (!COBERTURA_BARRIOS["S/D N.º 2 - Sector B Banda Norte"] && COBERTURA_BARRIOS["S/D Nº 2 - Sector B Banda Norte"]) {
+    COBERTURA_BARRIOS["S/D N.º 2 - Sector B Banda Norte"] = { ...COBERTURA_BARRIOS["S/D Nº 2 - Sector B Banda Norte"], nombre: "S/D N.º 2 - Sector B Banda Norte" };
+  }
+  if (!COBERTURA_BARRIOS["S/D N.º 3 - Sector A Alberdi"] && COBERTURA_BARRIOS["S/D Nº 3 - Sector C Centro"]) {
+    COBERTURA_BARRIOS["S/D N.º 3 - Sector A Alberdi"] = { ...COBERTURA_BARRIOS["S/D Nº 3 - Sector C Centro"], nombre: "S/D N.º 3 - Sector A Alberdi" };
+  }
+  if (!COBERTURA_BARRIOS["S/D N.º 4 - Sector C Centro"] && COBERTURA_BARRIOS["S/D Nº 4 - Sector B Banda Norte"]) {
+    COBERTURA_BARRIOS["S/D N.º 4 - Sector C Centro"] = { ...COBERTURA_BARRIOS["S/D Nº 4 - Sector B Banda Norte"], nombre: "S/D N.º 4 - Sector C Centro" };
+  }
+  if (!COBERTURA_BARRIOS["S/D N.º 5 - Sector B Banda Norte"] && COBERTURA_BARRIOS["S/D Nº 5 - Sector C Centro"]) {
+    COBERTURA_BARRIOS["S/D N.º 5 - Sector B Banda Norte"] = { ...COBERTURA_BARRIOS["S/D Nº 5 - Sector C Centro"], nombre: "S/D N.º 5 - Sector B Banda Norte" };
+  }
+}
+if(typeof module !== 'undefined') {
+  module.exports = { COBERTURA_BARRIOS };
+}

@@ -1482,7 +1482,7 @@ function markerIcon(categoryKey, isNonMunicipal, item){
 }
 
 function normText(str){
-  return (str || '').toString().trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  return (str || '').toString().trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/^b[oº]\.?\s*/i, '');
 }
 
 // Proyección Transverse Mercator (Faja 4 / POSGAR 94 GRS80 EPSG:22174)
@@ -2942,7 +2942,7 @@ function findBarrioForPoint(lng, lat) {
     // GIS Layers Definition Registry
     const GIS_DEFS = {
       // Capas Territoriales
-      barrios: { name: 'Límites de barrios', count: (typeof BARRIOS_GEOJSON !== 'undefined' ? BARRIOS_GEOJSON.features.length : 65), dot: 'var(--c-barrios-layer)', group: 'territorial', layer: barriosGeoLayer, active: true },
+      barrios: { name: 'Límites de barrios', count: (typeof BARRIOS_GEOJSON !== 'undefined' ? BARRIOS_GEOJSON.features.length : 62), dot: 'var(--c-barrios-layer)', group: 'territorial', layer: barriosGeoLayer, active: true },
       espacios_verdes: { name: 'Espacios verdes', count: 149, dot: 'var(--c-espacios-verdes)', group: 'territorial', layer: espaciosVerdesLayer, active: false },
       iluminacion: { name: 'Iluminación de Espacios Verdes', count: 149, dot: 'var(--c-iluminacion)', group: 'territorial', layer: iluminacionLayer, active: false },
 
@@ -3126,7 +3126,7 @@ function findBarrioForPoint(lng, lat) {
     html += '  </div>';
     html += '  <div class="filter-group-body">';
     html += '  <select class="barrio-select-box" id="barrioSelect">';
-    html += '    <option value="">Todos los barrios (' + (typeof BARRIOS_GEOJSON !== 'undefined' && BARRIOS_GEOJSON.features ? BARRIOS_GEOJSON.features.length : 65) + ')</option>';
+    html += '    <option value="">Todos los barrios (' + (typeof BARRIOS_GEOJSON !== 'undefined' && BARRIOS_GEOJSON.features ? BARRIOS_GEOJSON.features.length : 62) + ')</option>';
     if(typeof BARRIOS_GEOJSON !== 'undefined' && BARRIOS_GEOJSON.features){
       const sortedFeatures = [...BARRIOS_GEOJSON.features].sort((a,b) => {
         const ca = getInstitutionsForBarrio(a.properties.nombre).length;
