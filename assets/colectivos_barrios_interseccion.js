@@ -2451,6 +2451,10 @@ const BARRIOS_POR_LINEA_CODIGO = {
   ]
 };
 
+if(typeof BARRIOS_POR_LINEA_FEATURE !== 'undefined' && BARRIOS_POR_LINEA_FEATURE['linea_10']) {
+  BARRIOS_POR_LINEA_FEATURE['linea_10_fds'] = BARRIOS_POR_LINEA_FEATURE['linea_10'];
+}
+
 if(typeof module !== 'undefined') {
   module.exports = {
     COLECTIVOS_POR_BARRIO,

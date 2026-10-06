@@ -12,7 +12,8 @@ const ANALISIS_VIAL_COLECTIVOS = {
       "tierra_km": "1.0",
       "pct_tierra": 8,
       "adaptada_discapacidad": false,
-      "accesibilidad": "Unidades convencionales estándar"
+      "accesibilidad": "Unidades convencionales estándar",
+      "circula_fds_adaptada": false
     },
     {
       "linea_codigo": "LINEA 101",
@@ -26,7 +27,8 @@ const ANALISIS_VIAL_COLECTIVOS = {
       "tierra_km": "1.4",
       "pct_tierra": 7,
       "adaptada_discapacidad": true,
-      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
+      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas (circulan en días hábiles, fines de semana y feriados)",
+      "circula_fds_adaptada": true
     },
     {
       "linea_codigo": "LINEA 102",
@@ -40,7 +42,8 @@ const ANALISIS_VIAL_COLECTIVOS = {
       "tierra_km": "1.0",
       "pct_tierra": 6,
       "adaptada_discapacidad": false,
-      "accesibilidad": "Unidades convencionales estándar"
+      "accesibilidad": "Unidades convencionales estándar",
+      "circula_fds_adaptada": false
     },
     {
       "linea_codigo": "LINEA 103",
@@ -54,7 +57,8 @@ const ANALISIS_VIAL_COLECTIVOS = {
       "tierra_km": "1.4",
       "pct_tierra": 5,
       "adaptada_discapacidad": false,
-      "accesibilidad": "Unidades convencionales estándar"
+      "accesibilidad": "Unidades convencionales estándar",
+      "circula_fds_adaptada": false
     },
     {
       "linea_codigo": "LINEA 104",
@@ -68,7 +72,8 @@ const ANALISIS_VIAL_COLECTIVOS = {
       "tierra_km": "1.0",
       "pct_tierra": 8,
       "adaptada_discapacidad": false,
-      "accesibilidad": "Unidades convencionales estándar"
+      "accesibilidad": "Unidades convencionales estándar",
+      "circula_fds_adaptada": false
     },
     {
       "linea_codigo": "LINEA 105",
@@ -82,7 +87,8 @@ const ANALISIS_VIAL_COLECTIVOS = {
       "tierra_km": "1.4",
       "pct_tierra": 7,
       "adaptada_discapacidad": false,
-      "accesibilidad": "Unidades convencionales estándar"
+      "accesibilidad": "Unidades convencionales estándar",
+      "circula_fds_adaptada": false
     },
     {
       "linea_codigo": "LINEA 106",
@@ -96,7 +102,8 @@ const ANALISIS_VIAL_COLECTIVOS = {
       "tierra_km": "1.0",
       "pct_tierra": 6,
       "adaptada_discapacidad": true,
-      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
+      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas (circulan en días hábiles, fines de semana y feriados)",
+      "circula_fds_adaptada": true
     },
     {
       "linea_codigo": "LINEA 107",
@@ -110,7 +117,8 @@ const ANALISIS_VIAL_COLECTIVOS = {
       "tierra_km": "1.4",
       "pct_tierra": 5,
       "adaptada_discapacidad": true,
-      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
+      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas (circulan en días hábiles, fines de semana y feriados)",
+      "circula_fds_adaptada": true
     },
     {
       "linea_codigo": "LINEA 109",
@@ -124,7 +132,8 @@ const ANALISIS_VIAL_COLECTIVOS = {
       "tierra_km": "1.0",
       "pct_tierra": 8,
       "adaptada_discapacidad": false,
-      "accesibilidad": "Unidades convencionales estándar"
+      "accesibilidad": "Unidades convencionales estándar",
+      "circula_fds_adaptada": false
     },
     {
       "linea_codigo": "LINEA A",
@@ -138,7 +147,8 @@ const ANALISIS_VIAL_COLECTIVOS = {
       "tierra_km": "1.4",
       "pct_tierra": 7,
       "adaptada_discapacidad": true,
-      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
+      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas (circulan en días hábiles, fines de semana y feriados)",
+      "circula_fds_adaptada": true
     },
     {
       "linea_codigo": "LINEA B",
@@ -152,7 +162,8 @@ const ANALISIS_VIAL_COLECTIVOS = {
       "tierra_km": "1.0",
       "pct_tierra": 6,
       "adaptada_discapacidad": true,
-      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
+      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas (circulan en días hábiles, fines de semana y feriados)",
+      "circula_fds_adaptada": true
     },
     {
       "linea_codigo": "LINEA C",
@@ -166,7 +177,8 @@ const ANALISIS_VIAL_COLECTIVOS = {
       "tierra_km": "1.4",
       "pct_tierra": 5,
       "adaptada_discapacidad": true,
-      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
+      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas (circulan en días hábiles, fines de semana y feriados)",
+      "circula_fds_adaptada": true
     },
     {
       "linea_codigo": "LINEA D",
@@ -180,7 +192,8 @@ const ANALISIS_VIAL_COLECTIVOS = {
       "tierra_km": "1.0",
       "pct_tierra": 8,
       "adaptada_discapacidad": true,
-      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
+      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas (circulan en días hábiles, fines de semana y feriados)",
+      "circula_fds_adaptada": true
     }
   ],
   "detalle_trazas": [
@@ -196,7 +209,8 @@ const ANALISIS_VIAL_COLECTIVOS = {
       "tierra_km": "1.0",
       "pct_tierra": 8,
       "adaptada_discapacidad": false,
-      "accesibilidad": "Unidades convencionales estándar"
+      "accesibilidad": "Unidades convencionales estándar",
+      "circula_fds_adaptada": false
     },
     {
       "linea_codigo": "LINEA 101",
@@ -210,7 +224,8 @@ const ANALISIS_VIAL_COLECTIVOS = {
       "tierra_km": "1.4",
       "pct_tierra": 7,
       "adaptada_discapacidad": true,
-      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
+      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas (circulan en días hábiles, fines de semana y feriados)",
+      "circula_fds_adaptada": true
     },
     {
       "linea_codigo": "LINEA 102",
@@ -224,7 +239,8 @@ const ANALISIS_VIAL_COLECTIVOS = {
       "tierra_km": "1.0",
       "pct_tierra": 6,
       "adaptada_discapacidad": false,
-      "accesibilidad": "Unidades convencionales estándar"
+      "accesibilidad": "Unidades convencionales estándar",
+      "circula_fds_adaptada": false
     },
     {
       "linea_codigo": "LINEA 103",
@@ -238,7 +254,8 @@ const ANALISIS_VIAL_COLECTIVOS = {
       "tierra_km": "1.4",
       "pct_tierra": 5,
       "adaptada_discapacidad": false,
-      "accesibilidad": "Unidades convencionales estándar"
+      "accesibilidad": "Unidades convencionales estándar",
+      "circula_fds_adaptada": false
     },
     {
       "linea_codigo": "LINEA 104",
@@ -252,7 +269,8 @@ const ANALISIS_VIAL_COLECTIVOS = {
       "tierra_km": "1.0",
       "pct_tierra": 8,
       "adaptada_discapacidad": false,
-      "accesibilidad": "Unidades convencionales estándar"
+      "accesibilidad": "Unidades convencionales estándar",
+      "circula_fds_adaptada": false
     },
     {
       "linea_codigo": "LINEA 105",
@@ -266,7 +284,8 @@ const ANALISIS_VIAL_COLECTIVOS = {
       "tierra_km": "1.4",
       "pct_tierra": 7,
       "adaptada_discapacidad": false,
-      "accesibilidad": "Unidades convencionales estándar"
+      "accesibilidad": "Unidades convencionales estándar",
+      "circula_fds_adaptada": false
     },
     {
       "linea_codigo": "LINEA 106",
@@ -280,7 +299,8 @@ const ANALISIS_VIAL_COLECTIVOS = {
       "tierra_km": "1.0",
       "pct_tierra": 6,
       "adaptada_discapacidad": true,
-      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
+      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas (circulan en días hábiles, fines de semana y feriados)",
+      "circula_fds_adaptada": true
     },
     {
       "linea_codigo": "LINEA 107",
@@ -294,7 +314,8 @@ const ANALISIS_VIAL_COLECTIVOS = {
       "tierra_km": "1.4",
       "pct_tierra": 5,
       "adaptada_discapacidad": true,
-      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
+      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas (circulan en días hábiles, fines de semana y feriados)",
+      "circula_fds_adaptada": true
     },
     {
       "linea_codigo": "LINEA 109",
@@ -308,7 +329,8 @@ const ANALISIS_VIAL_COLECTIVOS = {
       "tierra_km": "1.0",
       "pct_tierra": 8,
       "adaptada_discapacidad": false,
-      "accesibilidad": "Unidades convencionales estándar"
+      "accesibilidad": "Unidades convencionales estándar",
+      "circula_fds_adaptada": false
     },
     {
       "linea_codigo": "LINEA A",
@@ -322,7 +344,8 @@ const ANALISIS_VIAL_COLECTIVOS = {
       "tierra_km": "1.4",
       "pct_tierra": 7,
       "adaptada_discapacidad": true,
-      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
+      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas (circulan en días hábiles, fines de semana y feriados)",
+      "circula_fds_adaptada": true
     },
     {
       "linea_codigo": "LINEA B",
@@ -336,7 +359,8 @@ const ANALISIS_VIAL_COLECTIVOS = {
       "tierra_km": "1.0",
       "pct_tierra": 6,
       "adaptada_discapacidad": true,
-      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
+      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas (circulan en días hábiles, fines de semana y feriados)",
+      "circula_fds_adaptada": true
     },
     {
       "linea_codigo": "LINEA C",
@@ -350,7 +374,8 @@ const ANALISIS_VIAL_COLECTIVOS = {
       "tierra_km": "1.4",
       "pct_tierra": 5,
       "adaptada_discapacidad": true,
-      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
+      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas (circulan en días hábiles, fines de semana y feriados)",
+      "circula_fds_adaptada": true
     },
     {
       "linea_codigo": "LINEA D",
@@ -364,7 +389,8 @@ const ANALISIS_VIAL_COLECTIVOS = {
       "tierra_km": "1.0",
       "pct_tierra": 8,
       "adaptada_discapacidad": true,
-      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
+      "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas (circulan en días hábiles, fines de semana y feriados)",
+      "circula_fds_adaptada": true
     }
   ],
   "kpi_accesibilidad": {
@@ -380,7 +406,7 @@ const ANALISIS_VIAL_COLECTIVOS = {
       "LINEA C",
       "LINEA D"
     ],
-    "descripcion": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
+    "descripcion": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas (circulan en días hábiles, fines de semana y feriados)"
   }
 };
 
