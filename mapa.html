@@ -694,6 +694,161 @@ a{color:inherit}
   border-color:var(--marca);
 }
 
+/* KPI y Accesibilidad de Colectivos */
+.transporte-kpi-card{
+  background:var(--superficie);
+  border:1px solid var(--borde);
+  border-left:3.5px solid #2563eb;
+  border-radius:8px;
+  padding:8px 10px;
+  margin-top:4px;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+.kpi-accesibilidad-head{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.kpi-accesibilidad-icon{
+  width:28px;
+  height:28px;
+  border-radius:6px;
+  background:rgba(37, 99, 235, 0.12);
+  color:#2563eb;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+.kpi-accesibilidad-icon .material-symbols-outlined{
+  font-size:18px;
+  margin:0;
+}
+.kpi-accesibilidad-info{
+  display:flex;
+  flex-direction:column;
+  line-height:1.15;
+}
+.kpi-accesibilidad-val{
+  font-size:15px;
+  font-weight:800;
+  color:#1e3a8a;
+  letter-spacing:-0.02em;
+}
+:root[data-tema="oscuro"] .kpi-accesibilidad-val{
+  color:#60a5fa;
+}
+.kpi-accesibilidad-label{
+  font-size:10.5px;
+  font-weight:700;
+  color:var(--ink-soft);
+}
+.kpi-bar-track{
+  height:5px;
+  background:var(--line);
+  border-radius:999px;
+  overflow:hidden;
+  margin:2px 0 1px;
+}
+.kpi-bar-fill{
+  height:100%;
+  background:linear-gradient(90deg, #3b82f6, #2563eb);
+  border-radius:999px;
+  transition:width 0.4s ease;
+}
+.kpi-accesibilidad-sub{
+  font-size:10px;
+  color:var(--ink-soft);
+  line-height:1.3;
+}
+
+/* Tarjeta de Accesibilidad en Panel Lateral */
+.colectivo-accesibilidad-card{
+  margin-top:10px;
+  padding:10px 12px;
+  border-radius:10px;
+  border:1px solid var(--line);
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.colectivo-accesibilidad-card.adaptada{
+  background:rgba(37, 99, 235, 0.06);
+  border-color:rgba(37, 99, 235, 0.35);
+  border-left:4px solid #2563eb;
+}
+.colectivo-accesibilidad-card.regular{
+  background:var(--bg-alt);
+  border-color:var(--line);
+  border-left:4px solid var(--line);
+}
+.accesibilidad-header{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.accesibilidad-icon-wrap{
+  width:26px;
+  height:26px;
+  border-radius:6px;
+  background:#2563eb;
+  color:#ffffff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+.accesibilidad-icon-wrap .material-symbols-outlined{
+  font-size:17px;
+  margin:0;
+}
+.accesibilidad-icon-wrap.regular{
+  background:var(--ink-soft);
+  opacity:0.6;
+}
+.accesibilidad-tag{
+  font-size:10px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  color:#2563eb;
+}
+:root[data-tema="oscuro"] .accesibilidad-tag{
+  color:#60a5fa;
+}
+.accesibilidad-title{
+  font-size:12.5px;
+  font-weight:800;
+  color:var(--ink);
+  line-height:1.2;
+}
+.accesibilidad-desc{
+  font-size:11.5px;
+  color:var(--ink);
+  margin-top:2px;
+  line-height:1.35;
+}
+
+/* Badges en tabla y comparativa */
+.chip-adaptada{
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  background:rgba(37, 99, 235, 0.1);
+  color:#1d4ed8;
+  font-size:10px;
+  font-weight:700;
+  padding:1.5px 5px;
+  border-radius:4px;
+  border:1px solid rgba(37, 99, 235, 0.25);
+}
+:root[data-tema="oscuro"] .chip-adaptada{
+  color:#93c5fd;
+  border-color:rgba(96, 165, 250, 0.4);
+}
+
 /* Luminarias WMS Filter (Amarillo cálido brillante) */
 .wms-yellow-filter{
   filter:hue-rotate(215deg) saturate(700%) brightness(140%) contrast(120%) drop-shadow(0 0 1.5px rgba(234, 179, 8, 0.95)) !important;
@@ -1805,19 +1960,35 @@ function findBarrioForPoint(lng, lat) {
   function renderVialComparisonPanel(){
     if(typeof ANALISIS_VIAL_COLECTIVOS === 'undefined' || !ANALISIS_VIAL_COLECTIVOS.resumen_lineas) return;
     const list = ANALISIS_VIAL_COLECTIVOS.resumen_lineas;
+    const totalLineas = list.length;
+    const adaptadasCount = list.filter(l => l.adaptada_discapacidad).length;
+    const pctAdaptadas = totalLineas > 0 ? ((adaptadasCount / totalLineas) * 100).toFixed(1) : '0.0';
 
     let html = '<div class="epv-detail-card" style="border-top:4px solid var(--brand)">';
     html += '<div class="epv-detail-header">';
     html += '  <div>';
-    html += '    <div style="font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--brand)">Infraestructura Vial</div>';
-    html += '    <h3 style="margin:2px 0 4px">Calzada por Línea</h3>';
-    html += '    <div class="epv-detail-type">Distribución de Pavimento, Cordón Cuneta y Calle de Tierra</div>';
+    html += '    <div style="font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--brand)">Infraestructura y Accesibilidad</div>';
+    html += '    <h3 style="margin:2px 0 4px">Calzada y Accesibilidad por Línea</h3>';
+    html += '    <div class="epv-detail-type">Distribución de Pavimento, Cordón Cuneta y Unidades Adaptadas</div>';
     html += '  </div>';
-    html += '  <span class="material-symbols-outlined" style="font-size:28px;color:var(--brand)">add_road</span>';
+    html += '  <span class="material-symbols-outlined" style="font-size:28px;color:var(--brand)">directions_bus</span>';
+    html += '</div>';
+
+    // KPI Card de Accesibilidad
+    html += '<div class="transporte-kpi-card" style="margin-bottom:10px">';
+    html += '  <div class="kpi-accesibilidad-head">';
+    html += '    <div class="kpi-accesibilidad-icon"><span class="material-symbols-outlined">accessible</span></div>';
+    html += '    <div class="kpi-accesibilidad-info">';
+    html += '      <span class="kpi-accesibilidad-val">' + pctAdaptadas + '% de Líneas Adaptadas</span>';
+    html += '      <span class="kpi-accesibilidad-label">' + adaptadasCount + ' de ' + totalLineas + ' líneas comerciales con rampas y piso bajo</span>';
+    html += '    </div>';
+    html += '  </div>';
+    html += '  <div class="kpi-bar-track"><div class="kpi-bar-fill" style="width:' + pctAdaptadas + '%"></div></div>';
+    html += '  <div class="kpi-accesibilidad-sub">Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas</div>';
     html += '</div>';
 
     html += '<div style="font-size:11.5px;color:var(--ink-soft);margin-bottom:8px;line-height:1.4">';
-    html += 'Cruce geoespacial con la red vial municipal de Río Cuarto. <em>Calles de tierra</em> corresponde a tramos sin pavimentar ni cordón cuneta.';
+    html += 'Cruce geoespacial con la red vial municipal y estado de accesibilidad para personas con discapacidad.';
     html += '</div>';
 
     html += '<div class="vial-table-container">';
@@ -1825,6 +1996,7 @@ function findBarrioForPoint(lng, lat) {
     html += '  <thead>';
     html += '    <tr>';
     html += '      <th>Línea</th>';
+    html += '      <th style="text-align:center" title="Accesibilidad: Unidades adaptadas con rampas y piso bajo"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle">accessible</span></th>';
     html += '      <th style="text-align:right">Total</th>';
     html += '      <th style="text-align:right;color:#334155">% Pav.</th>';
     html += '      <th style="text-align:right;color:#0284c7">% C.C.</th>';
@@ -1834,8 +2006,14 @@ function findBarrioForPoint(lng, lat) {
     html += '  <tbody>';
 
     list.forEach(l => {
+      const isAdaptada = !!l.adaptada_discapacidad;
+      const accBadge = isAdaptada
+        ? '<span class="chip-adaptada" title="Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"><span class="material-symbols-outlined" style="font-size:12px;margin:0">accessible</span> Sí</span>'
+        : '<span style="color:var(--ink-soft);font-size:11px" title="Unidad estándar">—</span>';
+
       html += '<tr class="vial-row-clickable" data-select-linea="' + escapeHTML(l.linea_codigo) + '" title="Hacé clic para ver recorrido en el mapa">';
       html += '  <td><span class="linea-chip-pill" style="background:' + l.color + ';display:inline-block;margin-right:4px;vertical-align:middle"></span><strong>' + escapeHTML(l.linea) + '</strong></td>';
+      html += '  <td style="text-align:center">' + accBadge + '</td>';
       html += '  <td style="text-align:right;font-size:10.5px;color:var(--ink-soft)">' + l.total_km + 'k</td>';
       html += '  <td style="text-align:right;font-weight:700;color:#1e293b">' + l.pct_pavimento + '%</td>';
       html += '  <td style="text-align:right;font-weight:700;color:#0284c7">' + l.pct_cordon + '%</td>';
@@ -1888,6 +2066,30 @@ function findBarrioForPoint(lng, lat) {
       html += '  <div class="epv-item" style="grid-column:span 2"><div class="epv-item-lbl">Ramal / Variante</div><div class="epv-item-val">' + escapeHTML(p.ramal) + '</div></div>';
     }
     html += '</div>';
+
+    // Bloque de Accesibilidad y Discapacidad
+    if(p.adaptada_discapacidad){
+      html += '<div class="colectivo-accesibilidad-card adaptada">';
+      html += '  <div class="accesibilidad-header">';
+      html += '    <div class="accesibilidad-icon-wrap"><span class="material-symbols-outlined">accessible</span></div>';
+      html += '    <div>';
+      html += '      <div class="accesibilidad-tag">Accesibilidad Universal</div>';
+      html += '      <div class="accesibilidad-title">Línea con Unidades Adaptadas</div>';
+      html += '    </div>';
+      html += '  </div>';
+      html += '  <div class="accesibilidad-desc">Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas.</div>';
+      html += '</div>';
+    } else {
+      html += '<div class="colectivo-accesibilidad-card regular">';
+      html += '  <div class="accesibilidad-header">';
+      html += '    <div class="accesibilidad-icon-wrap regular"><span class="material-symbols-outlined">accessible</span></div>';
+      html += '    <div>';
+      html += '      <div class="accesibilidad-tag" style="color:var(--ink-soft)">Accesibilidad Convencional</div>';
+      html += '      <div class="accesibilidad-title" style="font-size:11.5px">Unidades estándar de piso regular</div>';
+      html += '    </div>';
+      html += '  </div>';
+      html += '</div>';
+    }
 
     if(trazaVial){
       html += renderVialStatsHTML(trazaVial);
@@ -1963,6 +2165,31 @@ function findBarrioForPoint(lng, lat) {
     html += '  <div class="epv-item"><div class="epv-item-lbl">Servicios</div><div class="epv-item-val" style="font-weight:700">' + Array.from(servSet).join(', ') + '</div></div>';
     html += '  <div class="epv-item"><div class="epv-item-lbl">Modalidad</div><div class="epv-item-val">' + (lineFeatures.length > 1 ? 'Habitual y Fin de Semana' : 'Habitual') + '</div></div>';
     html += '</div>';
+
+    // Bloque de Accesibilidad y Discapacidad
+    const isLineAdapted = lineFeatures.some(f => f.properties.adaptada_discapacidad);
+    if(isLineAdapted){
+      html += '<div class="colectivo-accesibilidad-card adaptada">';
+      html += '  <div class="accesibilidad-header">';
+      html += '    <div class="accesibilidad-icon-wrap"><span class="material-symbols-outlined">accessible</span></div>';
+      html += '    <div>';
+      html += '      <div class="accesibilidad-tag">Accesibilidad Universal</div>';
+      html += '      <div class="accesibilidad-title">Línea con Unidades Adaptadas</div>';
+      html += '    </div>';
+      html += '  </div>';
+      html += '  <div class="accesibilidad-desc">Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas.</div>';
+      html += '</div>';
+    } else {
+      html += '<div class="colectivo-accesibilidad-card regular">';
+      html += '  <div class="accesibilidad-header">';
+      html += '    <div class="accesibilidad-icon-wrap regular"><span class="material-symbols-outlined">accessible</span></div>';
+      html += '    <div>';
+      html += '      <div class="accesibilidad-tag" style="color:var(--ink-soft)">Accesibilidad Convencional</div>';
+      html += '      <div class="accesibilidad-title" style="font-size:11.5px">Unidades estándar de piso regular</div>';
+      html += '    </div>';
+      html += '  </div>';
+      html += '</div>';
+    }
 
     if(lineVial){
       html += renderVialStatsHTML(lineVial);
@@ -2541,9 +2768,12 @@ function findBarrioForPoint(lng, lat) {
       const barriosBadge = barriosTraversados.length > 0 
         ? '<br><span style="display:inline-block;background:#ecfdf5;color:#065f46;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;margin-top:2px">🏘️ Atraviesa ' + barriosTraversados.length + ' barrios</span>'
         : '';
+      const adaptadaBadge = p.adaptada_discapacidad
+        ? '<br><span style="display:inline-flex;align-items:center;gap:3px;background:#eff6ff;color:#1d4ed8;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;margin-top:2px;border:1px solid #bfdbfe"><span class="material-symbols-outlined" style="font-size:13px;line-height:1;margin:0">accessible</span> Unidades adaptadas (rampa y piso bajo)</span>'
+        : '';
       const colorDot = '<span style="width:10px;height:10px;border-radius:50%;background:' + (p.color || '#7C3AED') + ';display:inline-block;margin-right:5px;vertical-align:middle;box-shadow:0 0 2px rgba(0,0,0,0.3)"></span>';
 
-      layer.bindTooltip('<div>' + colorDot + '<strong>' + escapeHTML(p.nombre) + '</strong></div>' + fdsBadge + barriosBadge, {
+      layer.bindTooltip('<div>' + colorDot + '<strong>' + escapeHTML(p.nombre) + '</strong></div>' + fdsBadge + adaptadaBadge + barriosBadge, {
         direction: 'top',
         sticky: true
       });
@@ -3046,7 +3276,8 @@ function findBarrioForPoint(lng, lat) {
         const code = f.properties.linea_codigo;
         if(!seenLines.has(code)){
           seenLines.add(code);
-          lineOptions += '<option value="' + escapeHTML(code) + '">' + escapeHTML(code) + '</option>';
+          const accTag = f.properties.adaptada_discapacidad ? ' ♿ [Adaptada]' : '';
+          lineOptions += '<option value="' + escapeHTML(code) + '">' + escapeHTML(code) + accTag + '</option>';
         }
       });
     }
@@ -3057,10 +3288,24 @@ function findBarrioForPoint(lng, lat) {
     html += '      <button type="button" class="serv-filter-btn" data-serv="hab">Habitual</button>';
     html += '      <button type="button" class="serv-filter-btn" data-serv="fds">Finde/Fer.</button>';
     html += '    </div>';
-    html += '    <button type="button" id="btnComparativaVial" class="vial-compare-btn" title="Ver análisis de pavimento, cordón y tierra para todas las líneas">';
+    html += '    <button type="button" id="btnComparativaVial" class="vial-compare-btn" title="Ver análisis de pavimento, cordón, tierra y accesibilidad para todas las líneas">';
     html += '      <span class="material-symbols-outlined" style="font-size:14px;margin:0">analytics</span>';
-    html += '      <span>Análisis vial de líneas</span>';
+    html += '      <span>Análisis vial y accesibilidad</span>';
     html += '    </button>';
+
+    // Widget KPI de Accesibilidad y Discapacidad
+    html += '    <div class="transporte-kpi-card" title="Porcentaje de líneas del transporte urbano con unidades adaptadas con rampas y piso bajo">';
+    html += '      <div class="kpi-accesibilidad-head">';
+    html += '        <div class="kpi-accesibilidad-icon"><span class="material-symbols-outlined">accessible</span></div>';
+    html += '        <div class="kpi-accesibilidad-info">';
+    html += '          <span class="kpi-accesibilidad-val">53.8%</span>';
+    html += '          <span class="kpi-accesibilidad-label">Líneas adaptadas (7 de 13)</span>';
+    html += '        </div>';
+    html += '      </div>';
+    html += '      <div class="kpi-bar-track"><div class="kpi-bar-fill" style="width:53.8%"></div></div>';
+    html += '      <div class="kpi-accesibilidad-sub">Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas</div>';
+    html += '    </div>';
+
     html += '  </div>';
     html += '  </div>';
     html += '</div>';

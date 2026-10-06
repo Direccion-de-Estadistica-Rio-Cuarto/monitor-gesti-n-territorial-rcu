@@ -11,7 +11,9 @@ const RECORRIDOS_COLECTIVOS_GEOJSON = {
         "nombre": "LINEA 100",
         "servicio": "Días hábiles / Habitual",
         "es_fin_de_semana": false,
-        "color": "#7C3AED"
+        "color": "#7C3AED",
+        "adaptada_discapacidad": false,
+        "accesibilidad": "Unidades convencionales estándar"
       },
       "geometry": {
         "type": "LineString",
@@ -589,7 +591,9 @@ const RECORRIDOS_COLECTIVOS_GEOJSON = {
         "nombre": "LINEA 101 - Sábados, domingos y feriados",
         "servicio": "Sábados, domingos y feriados",
         "es_fin_de_semana": true,
-        "color": "#1E3A8A"
+        "color": "#1E3A8A",
+        "adaptada_discapacidad": true,
+        "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
       },
       "geometry": {
         "type": "LineString",
@@ -2247,7 +2251,9 @@ const RECORRIDOS_COLECTIVOS_GEOJSON = {
         "nombre": "LINEA 101",
         "servicio": "Días hábiles / Habitual",
         "es_fin_de_semana": false,
-        "color": "#1E3A8A"
+        "color": "#1E3A8A",
+        "adaptada_discapacidad": true,
+        "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
       },
       "geometry": {
         "type": "LineString",
@@ -3905,7 +3911,9 @@ const RECORRIDOS_COLECTIVOS_GEOJSON = {
         "nombre": "LINEA 102",
         "servicio": "Días hábiles / Habitual",
         "es_fin_de_semana": false,
-        "color": "#15803D"
+        "color": "#15803D",
+        "adaptada_discapacidad": false,
+        "accesibilidad": "Unidades convencionales estándar"
       },
       "geometry": {
         "type": "LineString",
@@ -5695,7 +5703,9 @@ const RECORRIDOS_COLECTIVOS_GEOJSON = {
         "nombre": "LINEA 103",
         "servicio": "Días hábiles / Habitual",
         "es_fin_de_semana": false,
-        "color": "#D97706"
+        "color": "#D97706",
+        "adaptada_discapacidad": false,
+        "accesibilidad": "Unidades convencionales estándar"
       },
       "geometry": {
         "type": "LineString",
@@ -7061,7 +7071,9 @@ const RECORRIDOS_COLECTIVOS_GEOJSON = {
         "nombre": "LINEA 104",
         "servicio": "Días hábiles / Habitual",
         "es_fin_de_semana": false,
-        "color": "#DC2626"
+        "color": "#DC2626",
+        "adaptada_discapacidad": false,
+        "accesibilidad": "Unidades convencionales estándar"
       },
       "geometry": {
         "type": "MultiLineString",
@@ -7591,7 +7603,9 @@ const RECORRIDOS_COLECTIVOS_GEOJSON = {
         "nombre": "LINEA 105",
         "servicio": "Días hábiles / Habitual",
         "es_fin_de_semana": false,
-        "color": "#DB2777"
+        "color": "#DB2777",
+        "adaptada_discapacidad": false,
+        "accesibilidad": "Unidades convencionales estándar"
       },
       "geometry": {
         "type": "MultiLineString",
@@ -7947,7 +7961,9 @@ const RECORRIDOS_COLECTIVOS_GEOJSON = {
         "nombre": "LINEA 106 - Sábados, domingos y feriados",
         "servicio": "Sábados, domingos y feriados",
         "es_fin_de_semana": true,
-        "color": "#EA580C"
+        "color": "#EA580C",
+        "adaptada_discapacidad": true,
+        "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
       },
       "geometry": {
         "type": "LineString",
@@ -9157,7 +9173,9 @@ const RECORRIDOS_COLECTIVOS_GEOJSON = {
         "nombre": "LINEA 106",
         "servicio": "Días hábiles / Habitual",
         "es_fin_de_semana": false,
-        "color": "#EA580C"
+        "color": "#EA580C",
+        "adaptada_discapacidad": true,
+        "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
       },
       "geometry": {
         "type": "LineString",
@@ -10047,7 +10065,9 @@ const RECORRIDOS_COLECTIVOS_GEOJSON = {
         "nombre": "LINEA 107",
         "servicio": "Días hábiles / Habitual",
         "es_fin_de_semana": false,
-        "color": "#9F1239"
+        "color": "#9F1239",
+        "adaptada_discapacidad": true,
+        "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
       },
       "geometry": {
         "type": "LineString",
@@ -11549,7 +11569,9 @@ const RECORRIDOS_COLECTIVOS_GEOJSON = {
         "nombre": "LINEA 109 - Sábados, domingos y feriados",
         "servicio": "Sábados, domingos y feriados",
         "es_fin_de_semana": true,
-        "color": "#4338CA"
+        "color": "#4338CA",
+        "adaptada_discapacidad": false,
+        "accesibilidad": "Unidades convencionales estándar"
       },
       "geometry": {
         "type": "LineString",
@@ -12563,7 +12585,9 @@ const RECORRIDOS_COLECTIVOS_GEOJSON = {
         "nombre": "LINEA A - Sábados, domingos y feriados",
         "servicio": "Sábados, domingos y feriados",
         "es_fin_de_semana": true,
-        "color": "#0F766E"
+        "color": "#0F766E",
+        "adaptada_discapacidad": true,
+        "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
       },
       "geometry": {
         "type": "MultiLineString",
@@ -12955,7 +12979,9 @@ const RECORRIDOS_COLECTIVOS_GEOJSON = {
         "nombre": "LINEA A",
         "servicio": "Días hábiles / Habitual",
         "es_fin_de_semana": false,
-        "color": "#0F766E"
+        "color": "#0F766E",
+        "adaptada_discapacidad": true,
+        "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
       },
       "geometry": {
         "type": "MultiLineString",
@@ -13347,7 +13373,9 @@ const RECORRIDOS_COLECTIVOS_GEOJSON = {
         "nombre": "LINEA B - Sábados, domingos y feriados",
         "servicio": "Sábados, domingos y feriados",
         "es_fin_de_semana": true,
-        "color": "#9A3412"
+        "color": "#9A3412",
+        "adaptada_discapacidad": true,
+        "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
       },
       "geometry": {
         "type": "MultiLineString",
@@ -14011,7 +14039,9 @@ const RECORRIDOS_COLECTIVOS_GEOJSON = {
         "nombre": "LINEA B",
         "servicio": "Días hábiles / Habitual",
         "es_fin_de_semana": false,
-        "color": "#9A3412"
+        "color": "#9A3412",
+        "adaptada_discapacidad": true,
+        "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
       },
       "geometry": {
         "type": "MultiLineString",
@@ -14675,7 +14705,9 @@ const RECORRIDOS_COLECTIVOS_GEOJSON = {
         "nombre": "LINEA C - Sábados, domingos y feriados",
         "servicio": "Sábados, domingos y feriados",
         "es_fin_de_semana": true,
-        "color": "#65A30D"
+        "color": "#65A30D",
+        "adaptada_discapacidad": true,
+        "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
       },
       "geometry": {
         "type": "MultiLineString",
@@ -16037,7 +16069,9 @@ const RECORRIDOS_COLECTIVOS_GEOJSON = {
         "nombre": "LINEA C",
         "servicio": "Días hábiles / Habitual",
         "es_fin_de_semana": false,
-        "color": "#65A30D"
+        "color": "#65A30D",
+        "adaptada_discapacidad": true,
+        "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
       },
       "geometry": {
         "type": "MultiLineString",
@@ -17399,7 +17433,9 @@ const RECORRIDOS_COLECTIVOS_GEOJSON = {
         "nombre": "LINEA D - Sábados, domingos y feriados",
         "servicio": "Sábados, domingos y feriados",
         "es_fin_de_semana": true,
-        "color": "#C026D3"
+        "color": "#C026D3",
+        "adaptada_discapacidad": true,
+        "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
       },
       "geometry": {
         "type": "MultiLineString",
@@ -18837,7 +18873,9 @@ const RECORRIDOS_COLECTIVOS_GEOJSON = {
         "nombre": "LINEA D",
         "servicio": "Días hábiles / Habitual",
         "es_fin_de_semana": false,
-        "color": "#C026D3"
+        "color": "#C026D3",
+        "adaptada_discapacidad": true,
+        "accesibilidad": "Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas"
       },
       "geometry": {
         "type": "MultiLineString",
