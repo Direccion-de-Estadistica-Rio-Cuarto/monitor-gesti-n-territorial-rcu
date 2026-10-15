@@ -11403,6 +11403,7 @@ function institutionDetailHTML(item){
     (item.regimen ? statRow('account_balance', 'Régimen institucional', escapeHTML(item.regimen)) : '') +
     statRow('location_on', 'Domicilio', escapeHTML(item.address)) +
     statRow('signpost', 'Barrio', item.barrio ? '<button class="barrio-link-btn" id="panelBarrioLink" onclick="if(typeof selectBarrioByName===\'function\') selectBarrioByName(\''+escapeHTML(item.barrio).replace(/'/g, "\\'")+'\')"><span>'+escapeHTML(item.barrio)+'</span><span class="material-symbols-outlined" style="font-size:14px;margin:0">travel_explore</span></button>' : '') +
+    (item.resolvedSectorPP ? statRow('how_to_vote', 'Sector PP', '<button class="barrio-link-btn" id="panelSectorPPLink" style="background:#f3e8ff;color:#6b21a8" onclick="if(typeof selectSectorPPByName===\'function\'){ if(typeof closeInstitutionModal===\'function\') closeInstitutionModal(); selectSectorPPByName(\''+escapeHTML(item.resolvedSectorPP).replace(/'/g, "\\'")+'\'); }"><span>'+escapeHTML(item.resolvedSectorPP)+'</span><span class="material-symbols-outlined" style="font-size:14px;margin:0">how_to_vote</span></button>') : '') +
     statRow('layers', 'Sector', escapeHTML(item.sector)) +
     statRow('call', 'Teléfono fijo', formatPhoneLink(item.phone)) +
     statRow(WHATSAPP_SVG, 'WhatsApp', formatWhatsAppLink(item.whatsapp), true) +

@@ -1550,6 +1550,7 @@ a{color:inherit}
 
 <script src="assets/data.js"></script>
 <script src="assets/barrios_geojson.js"></script>
+<script src="assets/sectores_pp_geojson.js"></script>
 <script src="assets/espacios_verdes_geojson.js"></script>
 <script src="assets/recorridos_colectivos_geojson.js"></script>
 <script src="assets/colectivos_barrios_interseccion.js"></script>
@@ -1764,10 +1765,26 @@ function findBarrioForPoint(lng, lat) {
   return null;
 }
 
+function findSectorPPForPoint(lng, lat) {
+  if(typeof SECTORES_PP_GEOJSON === 'undefined' || !SECTORES_PP_GEOJSON.features) return null;
+  for (const feature of SECTORES_PP_GEOJSON.features) {
+    const geom = feature.geometry;
+    if (geom.type === 'Polygon') {
+      if (pointInRing([lng, lat], geom.coordinates[0])) return feature.properties.nombre;
+    } else if (geom.type === 'MultiPolygon') {
+      for (const poly of geom.coordinates) {
+        if (pointInRing([lng, lat], poly[0])) return feature.properties.nombre;
+      }
+    }
+  }
+  return null;
+}
+
 (async function(){
   const { data, isExample } = await loadInstitutions();
 
   let selectedBarrioName = null;
+  let selectedSectorPPName = null;
   let isFiltersMinimized = false;
   const collapsedFilterGroups = new Set();
   const activeCategories = new Set(Object.keys(CATEGORY_META));
@@ -1779,10 +1796,19 @@ function findBarrioForPoint(lng, lat) {
     });
   }
 
+  const institutionsBySectorPP = {};
+  if(typeof SECTORES_PP_GEOJSON !== 'undefined' && SECTORES_PP_GEOJSON.features){
+    SECTORES_PP_GEOJSON.features.forEach(f => {
+      institutionsBySectorPP[normText(f.properties.nombre)] = [];
+    });
+  }
+
   data.forEach(item => {
     let assignedBarrio = null;
+    let assignedSectorPP = null;
     if(Number.isFinite(item.lat) && Number.isFinite(item.lng)){
       assignedBarrio = findBarrioForPoint(item.lng, item.lat);
+      assignedSectorPP = findSectorPPForPoint(item.lng, item.lat);
     }
     if(!assignedBarrio && item.barrio){
       const normB = normText(item.barrio);
@@ -1796,11 +1822,23 @@ function findBarrioForPoint(lng, lat) {
       if(!institutionsByBarrio[key]) institutionsByBarrio[key] = [];
       institutionsByBarrio[key].push(item);
     }
+
+    item.resolvedSectorPP = assignedSectorPP || null;
+    if(assignedSectorPP){
+      const key = normText(assignedSectorPP);
+      if(!institutionsBySectorPP[key]) institutionsBySectorPP[key] = [];
+      institutionsBySectorPP[key].push(item);
+    }
   });
 
   function getInstitutionsForBarrio(barrioName){
     const key = normText(barrioName);
     return institutionsByBarrio[key] || [];
+  }
+
+  function getInstitutionsForSectorPP(sectorName){
+    const key = normText(sectorName);
+    return institutionsBySectorPP[key] || [];
   }
 
   function openInstitutionModal(item){
@@ -1909,6 +1947,61 @@ function findBarrioForPoint(lng, lat) {
       return BARRIOS_POR_LINEA_CODIGO[lineaCodigo];
     }
     return [];
+  }
+
+  function getSemaforosForSectorPP(sectorFeature){
+    if(typeof SEMAFOROS_GEOJSON === 'undefined' || !SEMAFOROS_GEOJSON.features) return [];
+    const geom = sectorFeature.geometry;
+    return SEMAFOROS_GEOJSON.features.filter(f => {
+      const [lng, lat] = f.geometry.coordinates;
+      if (geom.type === 'Polygon') {
+        return pointInRing([lng, lat], geom.coordinates[0]);
+      } else if (geom.type === 'MultiPolygon') {
+        return geom.coordinates.some(poly => pointInRing([lng, lat], poly[0]));
+      }
+      return false;
+    });
+  }
+
+  function getWifiForSectorPP(sectorFeature){
+    if(typeof PUNTOS_CONECTIVIDAD_GEOJSON === 'undefined' || !PUNTOS_CONECTIVIDAD_GEOJSON.features) return [];
+    const geom = sectorFeature.geometry;
+    return PUNTOS_CONECTIVIDAD_GEOJSON.features.filter(f => {
+      const [lng, lat] = f.geometry.coordinates;
+      if (geom.type === 'Polygon') {
+        return pointInRing([lng, lat], geom.coordinates[0]);
+      } else if (geom.type === 'MultiPolygon') {
+        return geom.coordinates.some(poly => pointInRing([lng, lat], poly[0]));
+      }
+      return false;
+    });
+  }
+
+  function getLineasForSectorPP(sectorFeature){
+    if(typeof RECORRIDOS_COLECTIVOS_GEOJSON === 'undefined' || !RECORRIDOS_COLECTIVOS_GEOJSON.features) return [];
+    const geom = sectorFeature.geometry;
+    const poly = geom.type === 'Polygon' ? geom.coordinates[0] : geom.coordinates[0][0];
+    const passedLines = new Map();
+    RECORRIDOS_COLECTIVOS_GEOJSON.features.forEach(b => {
+      const lCode = b.properties.linea_codigo;
+      const lName = b.properties.linea;
+      const color = b.properties.color;
+      const serv = b.properties.servicio;
+      const bGeom = b.geometry;
+      let intersects = false;
+      if(bGeom.type === 'LineString') {
+        intersects = bGeom.coordinates.some(pt => pointInRing(pt, poly));
+      } else if(bGeom.type === 'MultiLineString') {
+        intersects = bGeom.coordinates.some(line => line.some(pt => pointInRing(pt, poly)));
+      }
+      if(intersects) {
+        if(!passedLines.has(lCode)) {
+          passedLines.set(lCode, { linea: lName, linea_codigo: lCode, color, servicios: [] });
+        }
+        passedLines.get(lCode).servicios.push(serv);
+      }
+    });
+    return Array.from(passedLines.values());
   }
 
   function renderVialStatsHTML(vial){
@@ -2645,6 +2738,253 @@ function findBarrioForPoint(lng, lat) {
     });
   }
 
+  function renderSectorPPPanel(feature){
+    const props = feature.properties;
+    const sectorName = props.nombre;
+    const secColor = props.color || '#7C3AED';
+    const insts = getInstitutionsForSectorPP(sectorName);
+
+    const catCounts = {};
+    const serviciosEnSector = new Set();
+    const programasEnSector = new Set();
+
+    insts.forEach(item => {
+      item.categories.forEach(c => catCounts[c] = (catCounts[c] || 0) + 1);
+      if(item.services){
+        item.services.split(/[,\n;\r•●|]+|\s+\/\s+/).map(s => s.trim()).filter(Boolean).forEach(s => serviciosEnSector.add(s));
+      }
+      if(item.programs){
+        item.programs.split(/[,\n;\r•●|]+|\s+\/\s+/).map(p => p.trim()).filter(Boolean).forEach(p => programasEnSector.add(p));
+      }
+    });
+
+    const semaforosEnSector = getSemaforosForSectorPP(feature);
+    const wifiEnSector = getWifiForSectorPP(feature);
+    const lineasEnSector = getLineasForSectorPP(feature);
+
+    let html = '<div class="barrio-summary-card" style="border-top:4px solid ' + secColor + '">';
+    html += '<div class="barrio-summary-header">';
+    html += '  <div style="display:flex;align-items:center;gap:8px">';
+    html += '    <span style="font-size:24px">🗳️</span>';
+    html += '    <div>';
+    html += '      <h3 style="margin:0 0 2px">' + escapeHTML(sectorName) + '</h3>';
+    html += '      <div style="font-size:11px;font-weight:700;color:' + secColor + ';text-transform:uppercase;letter-spacing:.04em">Presupuesto Participativo · Río Cuarto</div>';
+    html += '    </div>';
+    html += '  </div>';
+    html += '  <span class="barrio-summary-badge" style="background:' + secColor + ';color:#ffffff">' + insts.length + ' espacios</span>';
+    html += '</div>';
+
+    if(props.vecinales){
+      html += '<div style="background:var(--bg-alt);border:1px solid var(--line);border-left:3.5px solid ' + secColor + ';border-radius:8px;padding:9px 12px;margin:10px 0">';
+      html += '  <div style="font-size:10.5px;font-weight:800;text-transform:uppercase;color:' + secColor + ';letter-spacing:.04em;margin-bottom:3px;display:flex;align-items:center;gap:4px">';
+      html += '    <span class="material-symbols-outlined" style="font-size:14px;margin:0">holiday_village</span>Vecinales y Barrios Comprendidos';
+      html += '  </div>';
+      html += '  <div style="font-size:12px;line-height:1.45;color:var(--ink)">' + escapeHTML(props.vecinales) + '</div>';
+      html += '</div>';
+    }
+
+    html += '<div class="barrio-stat-grid">';
+    html += '  <div class="barrio-stat-box" style="border-left:3px solid ' + secColor + '"><div class="barrio-stat-val" style="color:' + secColor + '">' + insts.length + '</div><div class="barrio-stat-lbl">Dependencias</div></div>';
+    html += '  <div class="barrio-stat-box" style="border-left:3px solid #8B5CF6"><div class="barrio-stat-val" style="color:#7C3AED">🚌 ' + lineasEnSector.length + '</div><div class="barrio-stat-lbl">Líneas Colectivo</div></div>';
+    if(semaforosEnSector.length > 0){
+      html += '  <div class="barrio-stat-box" style="border-left:3px solid #EF4444"><div class="barrio-stat-val" style="color:#DC2626">🚦 ' + semaforosEnSector.length + '</div><div class="barrio-stat-lbl">Semáforos</div></div>';
+    }
+    if(wifiEnSector.length > 0){
+      html += '  <div class="barrio-stat-box" style="border-left:3px solid #06B6D4"><div class="barrio-stat-val" style="color:#0891B2">📶 ' + wifiEnSector.length + '</div><div class="barrio-stat-lbl">Puntos Wi-Fi</div></div>';
+    }
+    html += '</div>';
+
+    if(Object.keys(catCounts).length > 0){
+      html += '<div class="chip-row" style="margin-top:10px">';
+      Object.keys(catCounts).forEach(c => {
+        const meta = CATEGORY_META[c] || { label: c, chip: 'tint-cemento', icon: 'place' };
+        html += '<span class="cat-chip ' + meta.chip + '">' + categoryIconHTML(meta) + meta.label + ' (' + catCounts[c] + ')</span>';
+      });
+      html += '</div>';
+    }
+
+    html += '<button class="clear-barrio-btn" id="clearSectorPPBtn"><span class="material-symbols-outlined" style="font-size:15px;margin:0">close</span>Restablecer vista de la ciudad</button>';
+    html += '</div>';
+
+    if(serviciosEnSector.size > 0){
+      const serviciosArray = Array.from(serviciosEnSector);
+      html += '<details class="detail-accordion" style="margin-bottom:8px">';
+      html += '  <summary class="accordion-header">';
+      html += '    <span class="material-symbols-outlined header-icon">medical_services</span>';
+      html += '    <span class="accordion-title">Servicios prestados en este sector (' + serviciosArray.length + ')</span>';
+      html += '    <span class="material-symbols-outlined accordion-arrow">expand_more</span>';
+      html += '  </summary>';
+      html += '  <div class="accordion-content">';
+      serviciosArray.forEach(serv => {
+        const icon = pickServiceIcon(serv);
+        html += '<div class="accordion-item-chip"><span class="material-symbols-outlined">'+icon+'</span><span>'+escapeHTML(serv)+'</span></div>';
+      });
+      html += '  </div>';
+      html += '</details>';
+    }
+
+    if(programasEnSector.size > 0){
+      const programasArray = Array.from(programasEnSector);
+      html += '<details class="detail-accordion" style="margin-bottom:12px">';
+      html += '  <summary class="accordion-header">';
+      html += '    <span class="material-symbols-outlined header-icon">auto_awesome</span>';
+      html += '    <span class="accordion-title">Programas comunitarios (' + programasArray.length + ')</span>';
+      html += '    <span class="material-symbols-outlined accordion-arrow">expand_more</span>';
+      html += '  </summary>';
+      html += '  <div class="accordion-content">';
+      programasArray.forEach(prog => {
+        const icon = pickProgramIcon(prog);
+        html += '<div class="accordion-item-chip"><span class="material-symbols-outlined">'+icon+'</span><span>'+escapeHTML(prog)+'</span></div>';
+      });
+      html += '  </div>';
+      html += '</details>';
+    }
+
+    html += '<div class="barrio-lineas-card">';
+    html += '  <div class="barrio-lineas-header">';
+    html += '    <div class="barrio-lineas-title">';
+    html += '      <span class="material-symbols-outlined" style="color:#8B5CF6;font-size:16px;margin:0">directions_bus</span>';
+    html += '      <span>Líneas que lo atraviesan (' + lineasEnSector.length + ')</span>';
+    html += '    </div>';
+    if(lineasEnSector.length > 0){
+      html += '    <span style="font-size:10.5px;font-weight:700;color:var(--brand-d)">Hacé clic para ver traza</span>';
+    }
+    html += '  </div>';
+
+    if(lineasEnSector.length === 0){
+      html += '<div style="font-size:12px;color:var(--ink-soft);padding:4px 0">No registra líneas de colectivo directas dentro de este sector.</div>';
+    } else {
+      html += '<div class="barrio-lineas-list">';
+      lineasEnSector.forEach(l => {
+        const servSummary = l.servicios.includes('Sábados, domingos y feriados') ? 'Habitual y Finde' : 'Habitual';
+        html += '<button type="button" class="linea-chip-btn" data-select-linea="' + escapeHTML(l.linea_codigo) + '" title="Ver recorrido de ' + escapeHTML(l.linea) + ' (' + servSummary + ')">';
+        html += '  <span class="linea-chip-pill" style="background:' + l.color + '"></span>';
+        html += '  <span>' + escapeHTML(l.linea) + '</span>';
+        html += '  <span class="linea-chip-sub">· ' + servSummary + '</span>';
+        html += '</button>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+
+    // Agrupar instituciones por categoría principal
+    const instsByCategory = {};
+    insts.forEach((it, idx) => {
+      const primaryCat = it.categories[0] || 'gobierno';
+      if(!instsByCategory[primaryCat]) instsByCategory[primaryCat] = [];
+      instsByCategory[primaryCat].push({ item: it, originalIndex: idx });
+    });
+
+    const categoryKeysPresent = Object.keys(CATEGORY_META).filter(catKey => instsByCategory[catKey] && instsByCategory[catKey].length > 0);
+    Object.keys(instsByCategory).forEach(catKey => {
+      if(!categoryKeysPresent.includes(catKey)) categoryKeysPresent.push(catKey);
+    });
+
+    html += '<div class="barrio-group-toolbar">';
+    html += '  <div class="barrio-group-title">';
+    html += '    <span class="material-symbols-outlined" style="font-size:16px;color:' + secColor + ';margin:0">account_balance</span>';
+    html += '    <span>Espacios de gestión en este sector (' + insts.length + ')</span>';
+    html += '  </div>';
+    if(categoryKeysPresent.length > 1){
+      html += '  <div class="barrio-toolbar-actions">';
+      html += '    <button type="button" class="barrio-tb-btn" id="btnExpandSectorCats" title="Expandir todas las categorías"><span class="material-symbols-outlined" style="font-size:12px;margin:0">unfold_more</span>Expandir</button>';
+      html += '    <button type="button" class="barrio-tb-btn" id="btnCollapseSectorCats" title="Contraer todas las categorías"><span class="material-symbols-outlined" style="font-size:12px;margin:0">unfold_less</span>Contraer</button>';
+      html += '  </div>';
+    }
+    html += '</div>';
+
+    if(insts.length === 0){
+      html += '<div style="font-size:12.5px;color:var(--ink-soft);padding:8px 0">No hay espacios municipales registrados directamente dentro de este sector en el relevamiento actual.</div>';
+    } else {
+      categoryKeysPresent.forEach(catKey => {
+        const catInsts = instsByCategory[catKey];
+        const meta = CATEGORY_META[catKey] || { label: catKey, chip: 'tint-cemento', icon: 'place', color: '#64748b' };
+        
+        html += '<details class="barrio-cat-accordion sector-cat-accordion" open data-cat="' + catKey + '">';
+        html += '  <summary class="barrio-cat-summary">';
+        html += '    <div class="barrio-cat-left">';
+        html += '      <span class="cat-icon-badge ' + meta.chip + '" style="width:24px;height:24px;border-radius:6px;flex-shrink:0">' + categoryIconHTML(meta) + '</span>';
+        html += '      <span class="barrio-cat-title">' + escapeHTML(meta.label) + '</span>';
+        html += '    </div>';
+        html += '    <div class="barrio-cat-right">';
+        html += '      <span class="barrio-cat-count ' + meta.chip + '">' + catInsts.length + '</span>';
+        html += '      <span class="material-symbols-outlined barrio-cat-arrow">expand_more</span>';
+        html += '    </div>';
+        html += '  </summary>';
+        html += '  <div class="barrio-cat-content">';
+        html += '    <div class="barrio-inst-list">';
+        catInsts.forEach(({ item: it, originalIndex: idx }) => {
+          const iconPick = pickIcon(it, catKey);
+          let iconHTML = '';
+          if(iconPick.type === 'text'){
+            iconHTML = '<strong style="font-size:11px;color:'+meta.color+'">'+iconPick.value+'</strong>';
+          } else if(iconPick.type === 'svg'){
+            iconHTML = '<span class="meta-icon-svg" style="color:'+meta.color+';font-size:13px">'+iconPick.value+'</span>';
+          } else {
+            iconHTML = '<span class="material-symbols-outlined" style="color:'+meta.color+'">'+iconPick.value+'</span>';
+          }
+          const regTag = it.isNonMunicipal ? ' · <span style="color:'+meta.color+';font-weight:700">■ '+escapeHTML(it.regimen || 'No Municipal')+'</span>' : '';
+          const barrioTag = it.resolvedBarrio ? ' · <span style="color:#0284C7;font-weight:600">Bo. ' + escapeHTML(it.resolvedBarrio) + '</span>' : '';
+          html += '<div class="barrio-inst-item" data-sector-inst-idx="' + idx + '" title="Hacé clic para abrir la ficha completa de ' + escapeHTML(it.name) + '">';
+          html += '  <div class="cat-icon-badge ' + meta.chip + '" style="width:28px;height:28px;border-radius:6px;flex-shrink:0">' + iconHTML + '</div>';
+          html += '  <div style="flex:1;min-width:0">';
+          html += '    <div class="barrio-inst-name">' + escapeHTML(it.name) + '</div>';
+          html += '    <div class="barrio-inst-type">' + escapeHTML(it.address || meta.label) + barrioTag + regTag + '</div>';
+          html += '  </div>';
+          html += '  <span class="material-symbols-outlined" style="font-size:17px;color:var(--ink-soft);flex-shrink:0">open_in_new</span>';
+          html += '</div>';
+        });
+        html += '    </div>';
+        html += '  </div>';
+        html += '</details>';
+      });
+    }
+
+    document.getElementById('panel').innerHTML = html;
+
+    const clearBtn = document.getElementById('clearSectorPPBtn');
+    if(clearBtn){
+      clearBtn.addEventListener('click', () => {
+        resetSectorPPSelection();
+      });
+    }
+
+    const btnExp = document.getElementById('btnExpandSectorCats');
+    if(btnExp){
+      btnExp.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.querySelectorAll('.sector-cat-accordion').forEach(d => { d.open = true; d.setAttribute('open', ''); });
+      });
+    }
+    const btnCol = document.getElementById('btnCollapseSectorCats');
+    if(btnCol){
+      btnCol.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.querySelectorAll('.sector-cat-accordion').forEach(d => { d.open = false; d.removeAttribute('open'); });
+      });
+    }
+
+    document.querySelectorAll('button[data-select-linea]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const lcode = btn.dataset.selectLinea;
+        selectColectivoLine(lcode);
+      });
+    });
+
+    document.querySelectorAll('.barrio-inst-item[data-sector-inst-idx]').forEach(el => {
+      el.addEventListener('click', () => {
+        const idx = parseInt(el.dataset.sectorInstIdx, 10);
+        const item = insts[idx];
+        if(item){
+          openInstitutionModal(item);
+          if(Number.isFinite(item.lat) && Number.isFinite(item.lng)){
+            map.setView([item.lat, item.lng], 16, { animate: true });
+          }
+        }
+      });
+    });
+  }
+
   // Capa 1: Barrios GeoJSON
   const barrioLayersByName = {};
   const barriosGeoLayer = L.geoJSON(typeof BARRIOS_GEOJSON !== 'undefined' ? BARRIOS_GEOJSON : {type:'FeatureCollection',features:[]}, {
@@ -2684,6 +3024,50 @@ function findBarrioForPoint(lng, lat) {
       });
     }
   }).addTo(map);
+
+  // Capa 1b: Sectores del Presupuesto Participativo (8 sectores)
+  const sectorPPLayersByName = {};
+  const sectoresPPLayer = L.geoJSON(typeof SECTORES_PP_GEOJSON !== 'undefined' ? SECTORES_PP_GEOJSON : {type:'FeatureCollection',features:[]}, {
+    style: function(feature){
+      const c = feature.properties.color || '#7C3AED';
+      return {
+        color: c,
+        weight: 2.2,
+        opacity: 0.85,
+        dashArray: '4, 4',
+        fillColor: c,
+        fillOpacity: 0.08,
+      };
+    },
+    onEachFeature: function(feature, layer){
+      const sectorName = feature.properties.nombre;
+      sectorPPLayersByName[normText(sectorName)] = layer;
+      if(feature.properties.codigo) sectorPPLayersByName[normText(feature.properties.codigo)] = layer;
+      const count = getInstitutionsForSectorPP(sectorName).length;
+      const lineas = getLineasForSectorPP(feature);
+      const bondiTxt = lineas.length > 0 ? '<br><span style="font-size:10.5px;color:#7c3aed;font-weight:700">🚌 ' + lineas.length + ' líneas de colectivo</span>' : '';
+      const vecTxt = feature.properties.vecinales ? '<br><span style="font-size:10px;color:#64748b;display:inline-block;max-width:260px;line-height:1.2;margin-top:2px">Vecinales: ' + escapeHTML(feature.properties.vecinales) + '</span>' : '';
+      layer.bindTooltip('<strong>🗳️ ' + escapeHTML(sectorName) + ' · Presupuesto Participativo</strong><br><span style="font-size:11px;color:#5b6470">' + count + ' instituciones</span>' + bondiTxt + vecTxt, {
+        direction: 'top',
+        sticky: true,
+      });
+
+      layer.on('mouseover', function(){
+        if(selectedSectorPPName !== normText(sectorName)){
+          layer.setStyle({ weight: 3.5, opacity: 1, fillOpacity: 0.22, color: feature.properties.color || '#5B21B6' });
+        }
+      });
+      layer.on('mouseout', function(){
+        if(selectedSectorPPName !== normText(sectorName)){
+          sectoresPPLayer.resetStyle(layer);
+        }
+      });
+      layer.on('click', function(e){
+        L.DomEvent.stopPropagation(e);
+        selectSectorPPFeature(feature, layer);
+      });
+    }
+  });
 
   // Capa 2: Espacios Verdes Públicos (149 polígonos)
   const espaciosVerdesLayer = L.geoJSON(typeof ESPACIOS_VERDES_GEOJSON !== 'undefined' ? ESPACIOS_VERDES_GEOJSON : {type:'FeatureCollection',features:[]}, {
@@ -2902,6 +3286,13 @@ function findBarrioForPoint(lng, lat) {
     const norm = normText(barrioName);
     selectedBarrioName = norm;
 
+    if(selectedSectorPPName){
+      selectedSectorPPName = null;
+      sectoresPPLayer.eachLayer(l => sectoresPPLayer.resetStyle(l));
+      const sSel = document.getElementById('sectorPPSelect');
+      if(sSel) sSel.value = '';
+    }
+
     barriosGeoLayer.eachLayer(l => barriosGeoLayer.resetStyle(l));
 
     layer.setStyle({
@@ -2941,10 +3332,75 @@ function findBarrioForPoint(lng, lat) {
     barriosGeoLayer.eachLayer(l => barriosGeoLayer.resetStyle(l));
     const sel = document.getElementById('barrioSelect');
     if(sel) sel.value = '';
+    selectedSectorPPName = null;
+    sectoresPPLayer.eachLayer(l => sectoresPPLayer.resetStyle(l));
+    const sSel = document.getElementById('sectorPPSelect');
+    if(sSel) sSel.value = '';
     document.getElementById('panel').innerHTML = '<div class="empty"><span class="material-symbols-outlined">touch_app</span>Hacé clic en una institución, barrio o espacio verde del mapa para ver su información.</div>';
     map.setView([-33.125, -64.35], 13);
     updateVisibility();
   }
+
+  function selectSectorPPFeature(feature, layer){
+    const sectorName = feature.properties.nombre;
+    const norm = normText(sectorName);
+    selectedSectorPPName = norm;
+
+    if(selectedBarrioName){
+      selectedBarrioName = null;
+      barriosGeoLayer.eachLayer(l => barriosGeoLayer.resetStyle(l));
+      const bSel = document.getElementById('barrioSelect');
+      if(bSel) bSel.value = '';
+    }
+
+    if(!map.hasLayer(sectoresPPLayer)){
+      sectoresPPLayer.addTo(map);
+      if(typeof GIS_DEFS !== 'undefined' && GIS_DEFS.sectores_pp){
+        GIS_DEFS.sectores_pp.active = true;
+        const cb = document.querySelector('input[data-gis-cb="sectores_pp"]');
+        if(cb) cb.checked = true;
+      }
+    }
+
+    sectoresPPLayer.eachLayer(l => sectoresPPLayer.resetStyle(l));
+
+    const secColor = feature.properties.color || '#7C3AED';
+    layer.setStyle({
+      color: secColor,
+      weight: 4,
+      opacity: 1,
+      dashArray: null,
+      fillColor: secColor,
+      fillOpacity: 0.28,
+    });
+
+    map.fitBounds(layer.getBounds(), { padding: [40, 40], maxZoom: 15, animate: true });
+    renderSectorPPPanel(feature);
+    updateVisibility();
+
+    const sel = document.getElementById('sectorPPSelect');
+    if(sel) sel.value = norm;
+  }
+
+  function selectSectorPPByName(name){
+    const norm = normText(name);
+    const layer = sectorPPLayersByName[norm];
+    if(layer && layer.feature){
+      selectSectorPPFeature(layer.feature, layer);
+    } else {
+      const foundKey = Object.keys(sectorPPLayersByName).find(k => k.includes(norm) || norm.includes(k));
+      if(foundKey){
+        const l = sectorPPLayersByName[foundKey];
+        selectSectorPPFeature(l.feature, l);
+      }
+    }
+  }
+  window.selectSectorPPByName = selectSectorPPByName;
+
+  function resetSectorPPSelection(){
+    resetBarrioSelection();
+  }
+  window.resetSectorPPSelection = resetSectorPPSelection;
 
   // Marcadores de Instituciones
   const entries = [];
@@ -2952,6 +3408,7 @@ function findBarrioForPoint(lng, lat) {
     if(!Number.isFinite(item.lat) || !Number.isFinite(item.lng)) return;
     const marker = L.marker([item.lat, item.lng], { icon: markerIcon(item.categories[0], item.isNonMunicipal, item) });
     const barrioLabel = item.resolvedBarrio ? '<br><span style="font-size:11px;color:#5b6470">Barrio ' + escapeHTML(item.resolvedBarrio) + '</span>' : '';
+    const sectorPPLabel = item.resolvedSectorPP ? '<br><span style="font-size:10.5px;color:#7c3aed;font-weight:700">🗳️ ' + escapeHTML(item.resolvedSectorPP) + ' (PP)</span>' : '';
     let regBadgeStyle = 'background:var(--tint-adultos, #f3e8ff);color:var(--c-adultos_mayores, #9333EA);';
     if (item.categories.includes('confesionales')) {
       regBadgeStyle = 'background:var(--tint-confesional, #e0e7ff);color:var(--c-confesionales, #4338CA);';
@@ -2975,7 +3432,7 @@ function findBarrioForPoint(lng, lat) {
       }
     }
     const subtitleLabel = item.nameSubtitle ? '<br><em style="font-size:11px;color:#5b6470;font-style:italic">' + escapeHTML(item.nameSubtitle) + '</em>' : '';
-    marker.bindTooltip('<strong>' + escapeHTML(item.name) + '</strong>' + subtitleLabel + barrioLabel + regBadge + satBadge, { direction: 'top', offset: item.isNonMunicipal ? [0, -14] : [0, -18] });
+    marker.bindTooltip('<strong>' + escapeHTML(item.name) + '</strong>' + subtitleLabel + barrioLabel + sectorPPLabel + regBadge + satBadge, { direction: 'top', offset: item.isNonMunicipal ? [0, -14] : [0, -18] });
     marker.on('click', () => openInstitutionModal(item));
     entries.push({ marker, categories: item.categories, item });
     marker.addTo(map);
@@ -2985,7 +3442,8 @@ function findBarrioForPoint(lng, lat) {
     entries.forEach(({ marker, categories, item }) => {
       const catVisible = categories.some(c => activeCategories.has(c));
       const barrioVisible = !selectedBarrioName || (item.resolvedBarrio && normText(item.resolvedBarrio) === selectedBarrioName);
-      const visible = catVisible && barrioVisible;
+      const sectorPPVisible = !selectedSectorPPName || (item.resolvedSectorPP && normText(item.resolvedSectorPP) === selectedSectorPPName);
+      const visible = catVisible && barrioVisible && sectorPPVisible;
       const onMap = map.hasLayer(marker);
       if(visible && !onMap) marker.addTo(map);
       if(!visible && onMap) map.removeLayer(marker);
@@ -3173,6 +3631,7 @@ function findBarrioForPoint(lng, lat) {
     const GIS_DEFS = {
       // Capas Territoriales
       barrios: { name: 'Límites de barrios', count: (typeof BARRIOS_GEOJSON !== 'undefined' ? BARRIOS_GEOJSON.features.length : 62), dot: 'var(--c-barrios-layer)', group: 'territorial', layer: barriosGeoLayer, active: true },
+      sectores_pp: { name: 'Sectores del PP', count: (typeof SECTORES_PP_GEOJSON !== 'undefined' && SECTORES_PP_GEOJSON.features ? SECTORES_PP_GEOJSON.features.length : 8), dot: '#7C3AED', group: 'territorial', layer: sectoresPPLayer, active: false },
       espacios_verdes: { name: 'Espacios verdes', count: 149, dot: 'var(--c-espacios-verdes)', group: 'territorial', layer: espaciosVerdesLayer, active: false },
       iluminacion: { name: 'Iluminación de Espacios Verdes', count: 149, dot: 'var(--c-iluminacion)', group: 'territorial', layer: iluminacionLayer, active: false },
 
@@ -3247,6 +3706,7 @@ function findBarrioForPoint(lng, lat) {
     html += '  </div>';
     html += '  <div class="filter-group-body">';
     html += renderGisRow('barrios', GIS_DEFS.barrios);
+    html += renderGisRow('sectores_pp', GIS_DEFS.sectores_pp);
     html += renderGisRow('espacios_verdes', GIS_DEFS.espacios_verdes);
     html += renderGisRow('iluminacion', GIS_DEFS.iluminacion);
     html += '  </div>';
@@ -3383,6 +3843,26 @@ function findBarrioForPoint(lng, lat) {
         const count = getInstitutionsForBarrio(f.properties.nombre).length;
         const isSel = (selectedBarrioName && normText(f.properties.nombre) === selectedBarrioName) ? 'selected' : '';
         html += '<option value="' + normText(f.properties.nombre) + '" ' + isSel + '>' + escapeHTML(f.properties.nombre) + ' (' + count + ')</option>';
+      });
+    }
+    html += '  </select>';
+    html += '  </div>';
+    html += '</div>';
+
+    // 6b. Buscar por Sector del PP
+    const sectorPPCol = collapsedFilterGroups.has('sector_pp') ? 'collapsed' : '';
+    html += '<div class="filter-group ' + sectorPPCol + '" data-group-key="sector_pp">';
+    html += '  <div class="filter-group-header" data-toggle-filter-group="sector_pp" title="Hacé clic para contraer o expandir">';
+    html += '    <span class="filter-group-title"><span class="material-symbols-outlined" style="font-size:14px;margin:0">how_to_vote</span>Buscar por Sector del PP<span class="material-symbols-outlined group-chevron">expand_more</span></span>';
+    html += '  </div>';
+    html += '  <div class="filter-group-body">';
+    html += '  <select class="barrio-select-box" id="sectorPPSelect">';
+    html += '    <option value="">Todos los sectores (' + (typeof SECTORES_PP_GEOJSON !== 'undefined' && SECTORES_PP_GEOJSON.features ? SECTORES_PP_GEOJSON.features.length : 8) + ')</option>';
+    if(typeof SECTORES_PP_GEOJSON !== 'undefined' && SECTORES_PP_GEOJSON.features){
+      SECTORES_PP_GEOJSON.features.forEach(f => {
+        const count = getInstitutionsForSectorPP(f.properties.nombre).length;
+        const isSel = (selectedSectorPPName && normText(f.properties.nombre) === selectedSectorPPName) ? 'selected' : '';
+        html += '<option value="' + normText(f.properties.nombre) + '" ' + isSel + '>' + escapeHTML(f.properties.nombre) + ' (' + count + ' instituciones)</option>';
       });
     }
     html += '  </select>';
@@ -3615,6 +4095,19 @@ function findBarrioForPoint(lng, lat) {
         selectBarrioByName(val);
       }
     });
+
+    // Sector PP Select
+    const secSelect = document.getElementById('sectorPPSelect');
+    if(secSelect){
+      secSelect.addEventListener('change', (e) => {
+        const val = e.target.value;
+        if(!val){
+          resetSectorPPSelection();
+        } else {
+          selectSectorPPByName(val);
+        }
+      });
+    }
 
     // Category Checkboxes
     filtersEl.querySelectorAll('input[data-cat]').forEach(cb => {
