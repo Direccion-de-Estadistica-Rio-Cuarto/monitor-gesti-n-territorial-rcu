@@ -11591,13 +11591,16 @@ async function loadInstitutions(){
     isExample = true;
   } else {
     try {
-      const res = await fetch(APPS_SCRIPT_URL);
+      const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const tid = ctl ? setTimeout(() => ctl.abort(), 3500) : null;
+      const res = await fetch(APPS_SCRIPT_URL, ctl ? { signal: ctl.signal } : undefined);
+      if(tid) clearTimeout(tid);
       if(!res.ok) throw new Error('Apps Script respondió ' + res.status);
       const rows = await res.json();
       mainData = rowsToInstitutions(Array.isArray(rows) ? rows : []);
       if(!mainData.length) throw new Error('La hoja no tiene filas válidas');
     } catch(err){
-      console.warn('No se pudo cargar Apps Script, se muestran datos de ejemplo:', err);
+      console.warn('No se pudo cargar Apps Script a tiempo, se muestran datos locales optimizados:', err);
       mainData = EXAMPLE_DATA;
       isExample = true;
     }
@@ -11606,7 +11609,10 @@ async function loadInstitutions(){
   // Carga complementaria de Instituciones Educativas (Públicas Provinciales y Privadas)
   if(EDU_CSV_URL){
     try {
-      const resEdu = await fetch(EDU_CSV_URL);
+      const ctlEdu = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const tidEdu = ctlEdu ? setTimeout(() => ctlEdu.abort(), 3500) : null;
+      const resEdu = await fetch(EDU_CSV_URL, ctlEdu ? { signal: ctlEdu.signal } : undefined);
+      if(tidEdu) clearTimeout(tidEdu);
       if(resEdu.ok){
         const csvText = await resEdu.text();
         const eduRows = parseEduCSV(csvText);
