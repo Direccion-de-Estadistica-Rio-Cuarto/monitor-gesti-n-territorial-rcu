@@ -11581,43 +11581,48 @@ function parseEduInstitutions(rows, existingMainData) {
 }
 
 // Carga instituciones desde el Web App de Apps Script y desde la base complementaria
-// de instituciones educativas provinciales y privadas.
+// de instituciones educativas provinciales y privadas (con carga concurrente y timeout rápido).
 async function loadInstitutions(){
-  let mainData = [];
-  let isExample = false;
+  let mainData = EXAMPLE_DATA;
+  let isExample = true;
 
-  if(!APPS_SCRIPT_URL){
-    mainData = EXAMPLE_DATA;
-    isExample = true;
-  } else {
-    try {
-      const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const tid = ctl ? setTimeout(() => ctl.abort(), 3500) : null;
-      const res = await fetch(APPS_SCRIPT_URL, ctl ? { signal: ctl.signal } : undefined);
-      if(tid) clearTimeout(tid);
-      if(!res.ok) throw new Error('Apps Script respondió ' + res.status);
-      const rows = await res.json();
-      mainData = rowsToInstitutions(Array.isArray(rows) ? rows : []);
-      if(!mainData.length) throw new Error('La hoja no tiene filas válidas');
-    } catch(err){
-      console.warn('No se pudo cargar Apps Script a tiempo, se muestran datos locales optimizados:', err);
-      mainData = EXAMPLE_DATA;
-      isExample = true;
-    }
+  if(!APPS_SCRIPT_URL && !EDU_CSV_URL){
+    IS_EXAMPLE_DATA = true;
+    return { data: mainData, isExample: true };
   }
 
-  // Carga complementaria de Instituciones Educativas (Públicas Provinciales y Privadas)
-  if(EDU_CSV_URL){
-    try {
-      const ctlEdu = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const tidEdu = ctlEdu ? setTimeout(() => ctlEdu.abort(), 3500) : null;
-      const resEdu = await fetch(EDU_CSV_URL, ctlEdu ? { signal: ctlEdu.signal } : undefined);
-      if(tidEdu) clearTimeout(tidEdu);
-      if(resEdu.ok){
-        const csvText = await resEdu.text();
-        const eduRows = parseEduCSV(csvText);
-        const nonMuniEdu = parseEduInstitutions(eduRows, mainData);
+  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const tid = ctl ? setTimeout(() => ctl.abort(), 1200) : null;
 
+  try {
+    const promises = [
+      APPS_SCRIPT_URL
+        ? fetch(APPS_SCRIPT_URL, ctl ? { signal: ctl.signal } : undefined)
+            .then(res => res.ok ? res.json() : null)
+            .catch(() => null)
+        : Promise.resolve(null),
+      EDU_CSV_URL
+        ? fetch(EDU_CSV_URL, ctl ? { signal: ctl.signal } : undefined)
+            .then(res => res.ok ? res.text() : null)
+            .catch(() => null)
+        : Promise.resolve(null)
+    ];
+
+    const [mainRes, eduRes] = await Promise.allSettled(promises);
+    if(tid) clearTimeout(tid);
+
+    if(mainRes.status === 'fulfilled' && Array.isArray(mainRes.value) && mainRes.value.length > 0){
+      const parsed = rowsToInstitutions(mainRes.value);
+      if(parsed.length){
+        mainData = parsed;
+        isExample = false;
+      }
+    }
+
+    if(eduRes.status === 'fulfilled' && typeof eduRes.value === 'string' && eduRes.value.trim().length > 0){
+      try {
+        const eduRows = parseEduCSV(eduRes.value);
+        const nonMuniEdu = parseEduInstitutions(eduRows, mainData);
         const seen = new Set(mainData.map(it => slugify(it.name) + '__' + slugify((it.address || '').split(',')[0])));
         nonMuniEdu.forEach(it => {
           const key = slugify(it.name) + '__' + slugify((it.address || '').split(',')[0]);
@@ -11626,10 +11631,13 @@ async function loadInstitutions(){
             mainData.push(it);
           }
         });
+      } catch(errEdu){
+        console.warn('Error al procesar base complementaria educativa:', errEdu);
       }
-    } catch(errEdu){
-      console.warn('No se pudo cargar la base educativa complementaria:', errEdu);
     }
+  } catch(err){
+    if(tid) clearTimeout(tid);
+    console.warn('No se pudo cargar Apps Script a tiempo, se muestran datos locales optimizados:', err);
   }
 
   IS_EXAMPLE_DATA = isExample;

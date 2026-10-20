@@ -1548,9 +1548,9 @@ a{color:inherit}
   </div>
 </div>
 
-<script src="assets/data.js"></script>
-<script src="assets/barrios_geojson.js"></script>
-<script src="assets/sectores_pp_geojson.js"></script>
+<script src="assets/data.js?v=2.1"></script>
+<script src="assets/barrios_geojson.js?v=2.1"></script>
+<script src="assets/sectores_pp_geojson.js?v=2.1"></script>
 <script src="assets/espacios_verdes_geojson.js"></script>
 <script src="assets/recorridos_colectivos_geojson.js"></script>
 <script src="assets/colectivos_barrios_interseccion.js"></script>
@@ -3067,7 +3067,7 @@ function findSectorPPForPoint(lng, lat) {
         selectSectorPPFeature(feature, layer);
       });
     }
-  });
+  }).addTo(map);
 
   // Capa 2: Espacios Verdes Públicos (149 polígonos)
   const espaciosVerdesLayer = L.geoJSON(typeof ESPACIOS_VERDES_GEOJSON !== 'undefined' ? ESPACIOS_VERDES_GEOJSON : {type:'FeatureCollection',features:[]}, {
@@ -3631,7 +3631,7 @@ function findSectorPPForPoint(lng, lat) {
     const GIS_DEFS = {
       // Capas Territoriales
       barrios: { name: 'Límites de barrios', count: (typeof BARRIOS_GEOJSON !== 'undefined' ? BARRIOS_GEOJSON.features.length : 62), dot: 'var(--c-barrios-layer)', group: 'territorial', layer: barriosGeoLayer, active: true },
-      sectores_pp: { name: 'Sectores del PP', count: (typeof SECTORES_PP_GEOJSON !== 'undefined' && SECTORES_PP_GEOJSON.features ? SECTORES_PP_GEOJSON.features.length : 8), dot: '#7C3AED', group: 'territorial', layer: sectoresPPLayer, active: false },
+      sectores_pp: { name: 'Sectores del PP', count: (typeof SECTORES_PP_GEOJSON !== 'undefined' && SECTORES_PP_GEOJSON.features ? SECTORES_PP_GEOJSON.features.length : 8), dot: '#7C3AED', group: 'territorial', layer: sectoresPPLayer, active: true },
       espacios_verdes: { name: 'Espacios verdes', count: 149, dot: 'var(--c-espacios-verdes)', group: 'territorial', layer: espaciosVerdesLayer, active: false },
       iluminacion: { name: 'Iluminación de Espacios Verdes', count: 149, dot: 'var(--c-iluminacion)', group: 'territorial', layer: iluminacionLayer, active: false },
 
