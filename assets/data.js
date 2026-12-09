@@ -11242,6 +11242,25 @@ function isMunicipalInstitution(item) {
   return true;
 }
 
+// ── Tipo de gestión de las instituciones educativas ──
+// Se usa para el filtro "Tipo de gestión" de Educación en mapa.html.
+// - municipal: régimen 'Público Municipal' (jardines, salas cuna, EMCO…)
+// - publica:   régimen público no municipal ('Público Provincial', 'Público Nacional')
+// - privada:   cualquier régimen privado ('Privado', 'Privado / Confesional', 'Privado / Comunitario')
+const GESTION_EDUCATIVA_META = {
+  municipal: { label: 'Municipal',                       icon: 'location_city' },
+  publica:   { label: 'Pública (provincial / nacional)', icon: 'account_balance' },
+  privada:   { label: 'Privada',                         icon: 'domain' }
+};
+
+function getGestionEducativa(item) {
+  if (!item) return null;
+  const reg = (item.regimen || '').toLowerCase();
+  if (/privad/.test(reg)) return 'privada';
+  if (/municipal/.test(reg) || (!reg && item.isNonMunicipal !== true)) return 'municipal';
+  return 'publica';
+}
+
 // ── Resolución de Satisfacción Ciudadana (NPS) EXCLUSIVAMENTE para Salud y Educación de GESTIÓN MUNICIPAL ──
 function getInstitutionSatisfaction(item) {
   if (!item || !item.categories) return null;
@@ -11655,6 +11674,8 @@ if(typeof module !== 'undefined'){
     rowsToInstitutions,
     institutionDetailHTML,
     isMunicipalInstitution,
+    GESTION_EDUCATIVA_META,
+    getGestionEducativa,
     getInstitutionSatisfaction,
     renderSatisfactionCardHTML,
     pickServiceIcon,
