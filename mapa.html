@@ -26,12 +26,6 @@
   <link rel="stylesheet" href="css/componentes.css">
   <link rel="stylesheet" href="css/iconos.css">
   <link rel="stylesheet" href="css/tablero.css">
-  <!-- Google Material Icons & Symbols -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
-
   <!-- Leaflet local -->
   <link rel="stylesheet" href="assets/leaflet/leaflet.css">
   <script src="assets/leaflet/leaflet.js"></script>
@@ -1788,6 +1782,8 @@ function findSectorPPForPoint(lng, lat) {
   let isFiltersMinimized = false;
   const collapsedFilterGroups = new Set();
   const activeCategories = new Set(Object.keys(CATEGORY_META));
+  // Subfiltro de Educación por tipo de gestión (municipal / pública / privada)
+  const activeGestionEdu = new Set(Object.keys(GESTION_EDUCATIVA_META));
 
   const institutionsByBarrio = {};
   if(typeof BARRIOS_GEOJSON !== 'undefined' && BARRIOS_GEOJSON.features){
@@ -3440,7 +3436,9 @@ function findSectorPPForPoint(lng, lat) {
 
   function updateVisibility(){
     entries.forEach(({ marker, categories, item }) => {
-      const catVisible = categories.some(c => activeCategories.has(c));
+      const catVisible = categories.some(c =>
+        activeCategories.has(c) && (c !== 'educacion' || activeGestionEdu.has(getGestionEducativa(item)))
+      );
       const barrioVisible = !selectedBarrioName || (item.resolvedBarrio && normText(item.resolvedBarrio) === selectedBarrioName);
       const sectorPPVisible = !selectedSectorPPName || (item.resolvedSectorPP && normText(item.resolvedSectorPP) === selectedSectorPPName);
       const visible = catVisible && barrioVisible && sectorPPVisible;
@@ -3626,6 +3624,12 @@ function findSectorPPForPoint(lng, lat) {
   function renderFilters(){
     const counts = {};
     data.forEach(d => d.categories.forEach(c => counts[c] = (counts[c]||0)+1));
+    const gestionCounts = {};
+    data.forEach(d => {
+      if(!d.categories.includes('educacion')) return;
+      const g = getGestionEducativa(d);
+      gestionCounts[g] = (gestionCounts[g]||0)+1;
+    });
 
     // GIS Layers Definition Registry
     const GIS_DEFS = {
@@ -3894,6 +3898,23 @@ function findSectorPPForPoint(lng, lat) {
         '<span class="ls-cnt">' + count + '</span>' +
         '<button class="ls-only-btn" type="button" data-cat-only="' + key + '" title="Ver solo ' + meta.label + '">Solo</button>' +
       '</label>';
+      // Subfiltro de Educación: tipo de gestión
+      if(key === 'educacion'){
+        html += '<div class="gestion-subfilters" role="group" aria-labelledby="gestionEduTitulo">';
+        html += '  <span class="gestion-subfilters-titulo" id="gestionEduTitulo">Tipo de gestión</span>';
+        Object.keys(GESTION_EDUCATIVA_META).forEach(g => {
+          const gm = GESTION_EDUCATIVA_META[g];
+          const gChecked = activeGestionEdu.has(g) ? 'checked' : '';
+          html += '<label class="ls-row" data-gestion-row="' + g + '">' +
+            '<input type="checkbox" ' + gChecked + ' data-gestion-edu="' + g + '">' +
+            '<span class="material-symbols-outlined icono-gestion" aria-hidden="true">' + gm.icon + '</span>' +
+            '<span class="ls-lbl">' + gm.label + '</span>' +
+            '<span class="ls-cnt">' + (gestionCounts[g] || 0) + '</span>' +
+            '<button class="ls-only-btn" type="button" data-gestion-only="' + g + '" title="Ver solo instituciones educativas de gestión ' + gm.label.toLowerCase() + '">Solo</button>' +
+          '</label>';
+        });
+        html += '</div>';
+      }
     });
     html += '  </div>';
     html += '</div>';
@@ -3940,11 +3961,22 @@ function findSectorPPForPoint(lng, lat) {
       filtersEl.querySelectorAll('input[data-cat]').forEach(cb => {
         cb.checked = activeCategories.has(cb.dataset.cat);
       });
+      filtersEl.querySelectorAll('input[data-gestion-edu]').forEach(cb => {
+        cb.checked = activeGestionEdu.has(cb.dataset.gestionEdu);
+      });
+    }
+
+    // Si Educación se activa sin ningún tipo de gestión marcado, se marcan todos
+    function ensureGestionEdu(){
+      if(activeCategories.has('educacion') && activeGestionEdu.size === 0){
+        Object.keys(GESTION_EDUCATIVA_META).forEach(g => activeGestionEdu.add(g));
+      }
     }
 
     function setOnlyCategory(targetCat){
       activeCategories.clear();
       activeCategories.add(targetCat);
+      ensureGestionEdu();
       updateCatCheckboxes();
       updateVisibility();
     }
@@ -3952,6 +3984,7 @@ function findSectorPPForPoint(lng, lat) {
     function setAllCategories(active){
       if(active){
         Object.keys(CATEGORY_META).forEach(k => activeCategories.add(k));
+        Object.keys(GESTION_EDUCATIVA_META).forEach(g => activeGestionEdu.add(g));
       } else {
         activeCategories.clear();
       }
@@ -4114,6 +4147,37 @@ function findSectorPPForPoint(lng, lat) {
       cb.addEventListener('change', () => {
         const cat = cb.dataset.cat;
         if(cb.checked){ activeCategories.add(cat); } else { activeCategories.delete(cat); }
+        ensureGestionEdu();
+        updateCatCheckboxes();
+        updateVisibility();
+      });
+    });
+
+    // Tipo de gestión educativa (Municipal / Pública / Privada)
+    filtersEl.querySelectorAll('input[data-gestion-edu]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        const g = cb.dataset.gestionEdu;
+        if(cb.checked){
+          activeGestionEdu.add(g);
+          activeCategories.add('educacion');
+        } else {
+          activeGestionEdu.delete(g);
+          if(activeGestionEdu.size === 0) activeCategories.delete('educacion');
+        }
+        updateCatCheckboxes();
+        updateVisibility();
+      });
+    });
+
+    filtersEl.querySelectorAll('button[data-gestion-only]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        activeCategories.clear();
+        activeCategories.add('educacion');
+        activeGestionEdu.clear();
+        activeGestionEdu.add(btn.dataset.gestionOnly);
+        updateCatCheckboxes();
         updateVisibility();
       });
     });
