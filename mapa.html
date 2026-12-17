@@ -1633,6 +1633,12 @@ const baseMaps = {
     minZoom: 3,
     maxZoom: 18,
   }),
+  "Argenmap Oscuro (IGN)": L.tileLayer('https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/argenmap_oscuro@EPSG%3A3857@png/{z}/{x}/{y}.png', {
+    tms: true,
+    attribution: '&copy; <a href="https://www.ign.gob.ar/AreaServicios/Argenmap/Introduccion" target="_blank" rel="noopener">IGN Argentina - Argenmap</a>',
+    minZoom: 3,
+    maxZoom: 18,
+  }),
   "OpenStreetMap": L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
     maxZoom: 19,
