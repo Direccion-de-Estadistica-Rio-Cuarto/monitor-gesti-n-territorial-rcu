@@ -125,6 +125,58 @@
   --tint-seguridad: #dbeafe;
   --tint-confesional: #e0e7ff;
   --tint-adultos: #f3e8ff;
+
+  /* --- Mapa SIG (mapa.html): textos e íconos sobre el panel -----------------
+    Cambian en modo oscuro (ver abajo) para mantener el contraste. */
+  --mapa-azul: #0284c7;
+  --mapa-azul-fuerte: #0369a1;
+  --mapa-pizarra: #334155;
+  --mapa-pizarra-texto: #1e293b;
+  --mapa-texto-fuerte: #0f172a;
+  --mapa-ambar: #d97706;
+  --mapa-ambar-texto: #b45309;
+  --mapa-marron: #92400e;
+  --mapa-rojo: #dc2626;
+  --mapa-cian: #0891b2;
+  --mapa-violeta: #7c3aed;
+  --mapa-verde: #166534;
+  --mapa-agua: #0ea5e9;
+  --mapa-cloacas: #6366f1;
+  --mapa-gas: #f59e0b;
+
+  /* --- Mapa SIG: colores fijos ----------------------------------------------
+    NO cambian en modo oscuro: van sobre los tooltips del mapa (que son
+    siempre claros) o sobre un fondo propio (etiquetas, botones, marcadores). */
+  --mapa-fijo-suave: #5b6470;
+  --mapa-fijo-gris: #64748b;
+  --mapa-fijo-pizarra: #475569;
+  --mapa-fijo-violeta: #7c3aed;
+  --mapa-fijo-azul: #0284c7;
+  --mapa-fijo-cian: #0891b2;
+  --mapa-fijo-cian-fuerte: #0e7490;
+  --mapa-fijo-promedio: #94a3b8;
+  --mapa-fijo-boton: #005b82;
+  --mapa-fijo-celeste-fondo: #e0f2fe;
+  --mapa-fijo-celeste-texto: #0369a1;
+  --mapa-fijo-ambar-fondo: #fef3c7;
+  --mapa-fijo-ambar-texto: #92400e;
+  --mapa-fijo-verde-fondo: #ecfdf5;
+  --mapa-fijo-verde-texto: #065f46;
+  --mapa-fijo-azul-fondo: #eff6ff;
+  --mapa-fijo-azul-texto: #1d4ed8;
+  --mapa-fijo-azul-borde: #bfdbfe;
+  --mapa-fijo-nps-fondo: #dbf7ea;
+  --mapa-fijo-nps-texto: #0e623b;
+  --mapa-fijo-encuesta-fondo: #dbf1fb;
+  --mapa-fijo-encuesta-texto: #0079ac;
+  --mapa-fijo-activo-fondo: #ecfdf5;
+  --mapa-fijo-activo-borde: #a7f3d0;
+  --mapa-fijo-activo-texto: #059669;
+  --mapa-fijo-inactivo-fondo: #fef2f2;
+  --mapa-fijo-inactivo-borde: #fecaca;
+  --mapa-fijo-inactivo-texto: #dc2626;
+  --mapa-marcador-semaforo: #1e293b;
+  --mapa-marcador-wifi: #06b6d4;
 }
 
 /* ==========================================================================
@@ -226,6 +278,23 @@
     --tint-seguridad: #172554;
     --tint-confesional: #1e1b4b;
     --tint-adultos: #3b0764;
+
+    /* --- Mapa SIG: textos e íconos sobre el panel --- */
+    --mapa-azul: #38bdf8;
+    --mapa-azul-fuerte: #7dd3fc;
+    --mapa-pizarra: #94a3b8;
+    --mapa-pizarra-texto: #e2e8f0;
+    --mapa-texto-fuerte: #f1f5f9;
+    --mapa-ambar: #f59e0b;
+    --mapa-ambar-texto: #fbbf24;
+    --mapa-marron: #fcd34d;
+    --mapa-rojo: #f87171;
+    --mapa-cian: #22d3ee;
+    --mapa-violeta: #a78bfa;
+    --mapa-verde: #4ade80;
+    --mapa-agua: #38bdf8;
+    --mapa-cloacas: #818cf8;
+    --mapa-gas: #fbbf24;
   }
 }
 
@@ -313,4 +382,21 @@
   --tint-seguridad: #172554;
   --tint-confesional: #1e1b4b;
   --tint-adultos: #3b0764;
+
+  /* --- Mapa SIG: textos e íconos sobre el panel --- */
+  --mapa-azul: #38bdf8;
+  --mapa-azul-fuerte: #7dd3fc;
+  --mapa-pizarra: #94a3b8;
+  --mapa-pizarra-texto: #e2e8f0;
+  --mapa-texto-fuerte: #f1f5f9;
+  --mapa-ambar: #f59e0b;
+  --mapa-ambar-texto: #fbbf24;
+  --mapa-marron: #fcd34d;
+  --mapa-rojo: #f87171;
+  --mapa-cian: #22d3ee;
+  --mapa-violeta: #a78bfa;
+  --mapa-verde: #4ade80;
+  --mapa-agua: #38bdf8;
+  --mapa-cloacas: #818cf8;
+  --mapa-gas: #fbbf24;
 }

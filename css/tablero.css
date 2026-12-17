@@ -1206,3 +1206,233 @@ a.boton[href*="radar_cobertura_barrios.html"] .material-symbols-outlined {
   color: var(--texto-suave);
   flex-shrink: 0;
 }
+
+/* ==========================================================================
+   Mapa SIG (mapa.html) — estilos que antes estaban inline (atributo style).
+
+   Llevan !important a propósito: reemplazan a un style="" y tienen que
+   conservar la misma prioridad que tenía, por encima de las reglas de la
+   página. Los colores salen de css/tokens.css (grupo "Mapa SIG").
+
+   Lo único que sigue inline en mapa.html es lo que viene de los datos:
+   el ancho de las barras (style="width:N%") y el color de cada línea,
+   sector o categoría (style="--acento:#xxxxxx"), que usan las clases
+   .mapa-acento-* y .mapa-borde-* de más abajo.
+   ========================================================================== */
+
+/* --- Estructura de la página --- */
+.mapa-main { display: flex !important; flex-direction: column !important; flex: 1 !important; min-height: 0 !important; }
+.mapa-cabecera {
+  width: 100% !important; padding-top: 14px !important; padding-bottom: 8px !important;
+  display: flex !important; align-items: center !important; justify-content: space-between !important;
+  flex-wrap: wrap !important; gap: 12px !important;
+}
+.mapa-cabecera-acciones { display: flex !important; gap: 8px !important; margin-left: auto !important; flex-wrap: wrap !important; }
+.mapa-cabecera > .intro { margin: 0 !important; }
+
+/* --- Íconos --- */
+.mapa-ico-rotulo { font-size: 16px !important; vertical-align: -3px !important; margin-right: 4px !important; }
+.mapa-ico-12 { font-size: 12px !important; margin: 0 !important; }
+.mapa-ico-13 { font-size: 13px !important; line-height: 1 !important; margin: 0 !important; }
+.mapa-ico-14 { font-size: 14px !important; margin: 0 !important; }
+.mapa-ico-15 { font-size: 15px !important; margin: 0 !important; }
+.mapa-ico-22 { font-size: 22px !important; margin: 0 !important; }
+.mapa-ico-linea { font-size: 14px !important; vertical-align: middle !important; }
+.mapa-ico-seccion { font-size: 16px !important; color: var(--brand-d) !important; margin: 0 !important; }
+.mapa-ico-nbi { font-size: 17px !important; color: var(--c-nutricion) !important; }
+.mapa-ico-abrir { font-size: 17px !important; color: var(--ink-soft) !important; flex-shrink: 0 !important; }
+.mapa-ico-parque { font-size: 26px !important; color: var(--c-espacios-verdes) !important; }
+.mapa-ico-tarjeta { font-size: 28px !important; }
+.mapa-emoji-tarjeta { font-size: 30px !important; }
+.mapa-emoji-sector { font-size: 24px !important; }
+.mapa-insignia-24 { width: 24px !important; height: 24px !important; border-radius: 6px !important; flex-shrink: 0 !important; }
+.mapa-insignia-28 { width: 28px !important; height: 28px !important; border-radius: 6px !important; flex-shrink: 0 !important; }
+
+/* --- Marcadores del mapa (el color de la categoría llega en --acento) --- */
+.mapa-marcador-cuadrado,
+.mapa-marcador-gota {
+  background: var(--acento) !important; border: 2px solid #fff !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+}
+.mapa-marcador-cuadrado { width: 26px !important; height: 26px !important; border-radius: 6px !important; box-shadow: 0 2px 7px rgba(0,0,0,.35) !important; }
+.mapa-marcador-gota {
+  width: 28px !important; height: 28px !important; border-radius: 50% 50% 50% 0 !important;
+  transform: rotate(-45deg) !important; box-shadow: 0 2px 6px rgba(0,0,0,.3) !important;
+}
+.mapa-marcador-ico { color: #fff !important; font-size: 15px !important; margin: 0 !important; }
+.mapa-marcador-svg {
+  color: #fff !important; display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  font-size: 15px !important; line-height: 1 !important; margin: 0 !important;
+}
+.mapa-marcador-svg--cdr { font-size: 9px !important; }
+.mapa-marcador-texto { color: #fff !important; font-size: 10px !important; font-family: 'Google Sans', sans-serif !important; font-weight: 800 !important; letter-spacing: -.02em !important; }
+.mapa-marcador-ico--gota { transform: rotate(45deg) !important; }
+.mapa-marcador-semaforo,
+.mapa-marcador-wifi {
+  width: 24px !important; height: 24px !important; border-radius: 50% !important; border: 2px solid #fff !important;
+  display: flex !important; align-items: center !important; justify-content: center !important; cursor: pointer !important;
+}
+.mapa-marcador-semaforo {
+  background: var(--mapa-marcador-semaforo) !important; box-shadow: 0 2px 7px rgba(0,0,0,0.45) !important;
+  font-size: 13px !important; line-height: 1 !important; transition: transform .15s cubic-bezier(0.4,0,0.2,1) !important;
+}
+.mapa-marcador-wifi {
+  background: var(--mapa-marcador-wifi) !important; box-shadow: 0 2px 7px rgba(6,182,212,0.45) !important;
+  color: #fff !important; transition: transform .15s ease !important;
+}
+.mapa-marcador-semaforo:hover,
+.mapa-marcador-wifi:hover { transform: scale(1.25); }
+@media (prefers-reduced-motion: reduce) {
+  .mapa-marcador-semaforo, .mapa-marcador-wifi { transition: none !important; }
+}
+
+/* --- Tarjetas del panel --- */
+.mapa-borde-sup { --acento: var(--brand); border-top: 4px solid var(--acento) !important; }
+.mapa-borde-izq { border-left: 3px solid var(--acento) !important; }
+.mapa-acento-semaforo { --acento: var(--c-semaforos); }
+.mapa-acento-wifi { --acento: var(--c-wifi); }
+.mapa-acento-colectivos { --acento: var(--c-colectivos); }
+.mapa-acento-azul { --acento: var(--mapa-azul); }
+.mapa-antetitulo { font-size: 11px !important; font-weight: 800 !important; letter-spacing: .05em !important; text-transform: uppercase !important; }
+.mapa-antetitulo-sector { font-size: 11px !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: .04em !important; }
+.mapa-titulo-tarjeta { margin: 2px 0 4px !important; }
+.mapa-titulo-sector { margin: 0 0 2px !important; }
+.mapa-col-doble { grid-column: span 2 !important; }
+.mapa-fila { display: flex !important; align-items: center !important; gap: 8px !important; }
+.mapa-flex-texto { flex: 1 !important; min-width: 0 !important; }
+.mapa-radar-svg { width: 100% !important; max-width: 230px !important; height: auto !important; margin: 0 auto !important; display: block !important; }
+.mapa-barra-radar { margin: 4px 0 6px !important; }
+.mapa-punto-promedio { background: var(--mapa-fijo-promedio) !important; border: 1px dashed var(--mapa-fijo-pizarra) !important; }
+.mapa-chip-en-tabla { display: inline-block !important; margin-right: 4px !important; vertical-align: middle !important; }
+.mapa-nota { font-size: 10.5px !important; color: var(--ink-soft) !important; margin-top: 6px !important; font-style: italic !important; }
+.mapa-pista { font-size: 10.5px !important; font-weight: 700 !important; color: var(--brand-d) !important; }
+.mapa-bajada-panel { font-size: 11.5px !important; color: var(--ink-soft) !important; margin-bottom: 8px !important; }
+.mapa-select-compacto { font-size: 11.5px !important; padding: 3.5px 7px !important; }
+.mapa-vacio { font-size: 12.5px !important; color: var(--ink-soft) !important; padding: 8px 0 !important; }
+.mapa-vacio--chico { font-size: 12px !important; padding: 4px 0 !important; }
+.mapa-texto-vecinales { font-size: 12px !important; line-height: 1.45 !important; color: var(--ink) !important; }
+.mapa-recuadro-vecinales {
+  background: var(--bg-alt) !important; border: 1px solid var(--line) !important; border-left: 3.5px solid var(--acento) !important;
+  border-radius: 8px !important; padding: 9px 12px !important; margin: 10px 0 !important;
+}
+.mapa-recuadro-vecinales-titulo {
+  font-size: 10.5px !important; font-weight: 800 !important; text-transform: uppercase !important; color: var(--acento) !important;
+  letter-spacing: .04em !important; margin-bottom: 3px !important; display: flex !important; align-items: center !important; gap: 4px !important;
+}
+.mapa-smart-icono {
+  width: 38px !important; height: 38px !important; border-radius: 10px !important; background: var(--acento) !important; color: #fff !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  box-shadow: 0 3px 8px rgba(0,0,0,.15) !important; flex-shrink: 0 !important;
+}
+.mapa-estado-conexion {
+  margin: 8px 0 12px !important; padding: 6px 10px !important; border-radius: 7px !important; font-size: 11px !important; font-weight: 800 !important;
+  display: flex !important; align-items: center !important; justify-content: space-between !important;
+}
+.mapa-estado-conexion--activo { background: var(--mapa-fijo-activo-fondo) !important; border: 1px solid var(--mapa-fijo-activo-borde) !important; color: var(--mapa-fijo-activo-texto) !important; }
+.mapa-estado-conexion--inactivo { background: var(--mapa-fijo-inactivo-fondo) !important; border: 1px solid var(--mapa-fijo-inactivo-borde) !important; color: var(--mapa-fijo-inactivo-texto) !important; }
+/* el recuadro de estado es siempre claro: el texto del ID no sigue el tema */
+.mapa-estado-conexion-id { font-size: 10px !important; font-weight: 700 !important; color: var(--mapa-fijo-suave) !important; }
+
+/* --- Botones de acción dentro de las tarjetas --- */
+.mapa-acciones { margin-top: 14px !important; display: flex !important; gap: 8px !important; flex-wrap: wrap !important; }
+.mapa-boton-accion {
+  display: inline-flex !important; align-items: center !important; gap: 5px !important;
+  background: var(--mapa-fijo-boton) !important; color: #fff !important; padding: 7px 12px !important; border-radius: 6px !important;
+  font-size: 11.5px !important; font-weight: 700 !important; text-decoration: none !important;
+}
+.mapa-boton-accion--suave { background: var(--mapa-fijo-celeste-fondo) !important; color: var(--mapa-fijo-celeste-texto) !important; border: none !important; cursor: pointer !important; }
+
+/* --- Etiquetas y píldoras (fondo propio: iguales en los dos temas) --- */
+.mapa-etiqueta { display: inline-block !important; font-size: 10px !important; font-weight: 700 !important; padding: 1px 6px !important; border-radius: 4px !important; margin-top: 2px !important; }
+.mapa-etiqueta--fds { background: var(--mapa-fijo-ambar-fondo) !important; color: var(--mapa-fijo-ambar-texto) !important; }
+.mapa-etiqueta--habitual { background: var(--mapa-fijo-celeste-fondo) !important; color: var(--mapa-fijo-celeste-texto) !important; }
+.mapa-etiqueta--barrios { background: var(--mapa-fijo-verde-fondo) !important; color: var(--mapa-fijo-verde-texto) !important; }
+.mapa-etiqueta-adaptada {
+  display: inline-flex !important; align-items: center !important; gap: 3px !important;
+  background: var(--mapa-fijo-azul-fondo) !important; color: var(--mapa-fijo-azul-texto) !important; border: 1px solid var(--mapa-fijo-azul-borde) !important;
+  font-size: 10px !important; font-weight: 700 !important; padding: 2px 6px !important; border-radius: 4px !important; margin-top: 2px !important;
+}
+.mapa-pildora {
+  display: inline-flex !important; align-items: center !important; gap: 3px !important; margin-top: 3px !important;
+  font-size: 10px !important; font-weight: 800 !important; padding: 2px 7px !important; border-radius: 999px !important;
+}
+.mapa-pildora--regimen { border-radius: 4px !important; }
+.mapa-pildora-mini { font-weight: 800 !important; padding: 1px 6px !important; border-radius: 999px !important; font-size: 9.5px !important; }
+.mapa-pildora--nps { background: var(--mapa-fijo-nps-fondo) !important; color: var(--mapa-fijo-nps-texto) !important; }
+.mapa-pildora--encuesta { background: var(--mapa-fijo-encuesta-fondo) !important; color: var(--mapa-fijo-encuesta-texto) !important; }
+.mapa-regimen--adultos { background: var(--tint-adultos) !important; color: var(--c-adultos_mayores) !important; }
+.mapa-regimen--confesional { background: var(--tint-confesional) !important; color: var(--c-confesionales) !important; }
+.mapa-regimen--seguridad { background: var(--tint-seguridad) !important; color: var(--c-seguridad) !important; }
+.mapa-regimen--gobierno { background: var(--tint-amarillo) !important; color: var(--c-gobierno) !important; }
+.mapa-regimen--educacion { background: var(--tint-verde) !important; color: var(--c-educacion) !important; }
+.mapa-regimen--transporte { background: var(--tint-transporte) !important; color: var(--c-nodos_transporte) !important; }
+
+/* --- Tooltips del mapa (fondo siempre claro) --- */
+.mapa-tt-dato { font-size: 11px !important; color: var(--mapa-fijo-suave) !important; }
+.mapa-tt-violeta { font-size: 10.5px !important; color: var(--mapa-fijo-violeta) !important; font-weight: 700 !important; }
+.mapa-tt-vecinales {
+  font-size: 10px !important; color: var(--mapa-fijo-gris) !important; display: inline-block !important;
+  max-width: 260px !important; line-height: 1.2 !important; margin-top: 2px !important;
+}
+.mapa-tt-direccion { font-size: 11px !important; color: var(--mapa-fijo-pizarra) !important; }
+.mapa-tt-barrio { font-size: 10px !important; font-weight: 700 !important; color: var(--mapa-fijo-azul) !important; }
+.mapa-tt-barrio--wifi { color: var(--mapa-fijo-cian-fuerte) !important; }
+.mapa-tt-categoria { font-size: 10.5px !important; color: var(--mapa-fijo-gris) !important; }
+.mapa-tt-sector { font-size: 11px !important; color: var(--mapa-fijo-azul) !important; font-weight: 700 !important; }
+.mapa-tt-wifi { font-size: 11px !important; color: var(--mapa-fijo-cian) !important; }
+.mapa-punto-linea {
+  width: 10px !important; height: 10px !important; border-radius: 50% !important; background: var(--acento) !important;
+  display: inline-block !important; margin-right: 5px !important; vertical-align: middle !important; box-shadow: 0 0 2px rgba(0,0,0,0.3) !important;
+}
+
+/* --- Utilidades: tamaño, peso, alineación y márgenes --- */
+.mapa-fs-11 { font-size: 11px !important; }
+.mapa-fs-13 { font-size: 13px !important; }
+.mapa-fs-14 { font-size: 14px !important; }
+.mapa-fs-16 { font-size: 16px !important; }
+.mapa-fs-105 { font-size: 10.5px !important; }
+.mapa-fs-115 { font-size: 11.5px !important; }
+.mapa-lh-14 { line-height: 1.4 !important; }
+.mapa-seminegrita { font-weight: 600 !important; }
+.mapa-negrita { font-weight: 700 !important; }
+.mapa-extranegrita { font-weight: 800 !important; }
+.mapa-italica { font-style: italic !important; }
+.mapa-der { text-align: right !important; }
+.mapa-centro { text-align: center !important; }
+.mapa-mr-3 { margin-right: 3px !important; }
+.mapa-mb-6 { margin-bottom: 6px !important; }
+.mapa-mb-8 { margin-bottom: 8px !important; }
+.mapa-mb-10 { margin-bottom: 10px !important; }
+.mapa-mb-12 { margin-bottom: 12px !important; }
+.mapa-mt-10 { margin-top: 10px !important; }
+.mapa-mt-12 { margin-top: 12px !important; }
+
+/* --- Utilidades de color (van al final: ganan sobre las de arriba) --- */
+.mapa-texto-suave { color: var(--ink-soft) !important; }
+.mapa-texto-blanco { color: #fff !important; }
+.mapa-color-marca { color: var(--brand) !important; }
+.mapa-color-azul { color: var(--mapa-azul) !important; }
+.mapa-color-azul-fuerte { color: var(--mapa-azul-fuerte) !important; }
+.mapa-color-pizarra { color: var(--mapa-pizarra) !important; }
+.mapa-color-pizarra-texto { color: var(--mapa-pizarra-texto) !important; }
+.mapa-color-fuerte { color: var(--mapa-texto-fuerte) !important; }
+.mapa-color-ambar { color: var(--mapa-ambar) !important; }
+.mapa-color-ambar-texto { color: var(--mapa-ambar-texto) !important; }
+.mapa-color-marron { color: var(--mapa-marron) !important; }
+.mapa-color-rojo { color: var(--mapa-rojo) !important; }
+.mapa-color-cian { color: var(--mapa-cian) !important; }
+.mapa-color-violeta { color: var(--mapa-violeta) !important; }
+.mapa-color-verde { color: var(--mapa-verde) !important; }
+.mapa-color-colectivos { color: var(--c-colectivos) !important; }
+.mapa-color-agua { color: var(--mapa-agua) !important; }
+.mapa-color-cloacas { color: var(--mapa-cloacas) !important; }
+.mapa-color-gas { color: var(--mapa-gas) !important; }
+.mapa-color-luminarias { color: var(--c-red-luminarias) !important; }
+.mapa-color-verdes { color: var(--c-espacios-verdes) !important; }
+.mapa-fondo-marca { background: var(--brand) !important; }
+.mapa-fondo-pizarra { background: var(--mapa-pizarra) !important; }
+.mapa-fondo-azul { background: var(--mapa-azul) !important; }
+.mapa-fondo-ambar { background: var(--mapa-ambar) !important; }
+/* color que llega de los datos (style="--acento:…") */
+.mapa-acento-texto { color: var(--acento) !important; }
+.mapa-acento-fondo { background: var(--acento) !important; }
