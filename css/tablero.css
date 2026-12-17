@@ -1220,15 +1220,70 @@ a.boton[href*="radar_cobertura_barrios.html"] .material-symbols-outlined {
    .mapa-acento-* y .mapa-borde-* de más abajo.
    ========================================================================== */
 
-/* --- Estructura de la página --- */
-.mapa-main { display: flex !important; flex-direction: column !important; flex: 1 !important; min-height: 0 !important; }
-.mapa-cabecera {
-  width: 100% !important; padding-top: 14px !important; padding-bottom: 8px !important;
-  display: flex !important; align-items: center !important; justify-content: space-between !important;
-  flex-wrap: wrap !important; gap: 12px !important;
+/* --- Estructura de la página ---
+   El mapa ocupa todo el alto entre el header y la línea del footer. El título
+   del tablero y los filtros flotan sobre el mapa, en una columna a la izquierda. */
+.mapa-main { display: flex !important; flex-direction: column !important; flex: 1 !important; min-height: 0 !important; padding: 0 !important; }
+.mapa-main + .pie { margin-top: 0; }
+
+.mapa-columna-flotante {
+  position: absolute; top: 16px; left: 16px; bottom: 16px; z-index: 400;
+  width: 300px; max-width: calc(100% - 32px);
+  display: flex; flex-direction: column; align-items: stretch; gap: 12px;
+  pointer-events: none;            /* el hueco de la columna deja usar el mapa */
 }
-.mapa-cabecera-acciones { display: flex !important; gap: 8px !important; margin-left: auto !important; flex-wrap: wrap !important; }
-.mapa-cabecera > .intro { margin: 0 !important; }
+.mapa-columna-flotante > * { pointer-events: auto; }
+.mapa-columna-flotante .filters {
+  position: static; max-height: none; width: auto;
+  flex: 0 1 auto; min-height: 0;   /* se achica y scrollea si no entra */
+}
+.mapa-columna-flotante .filters.minimized { align-self: flex-start; }
+
+.mapa-tarjeta-intro {
+  flex-shrink: 0;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+  padding: 14px;
+}
+.mapa-tarjeta-intro .intro { margin: 0; }
+.mapa-tarjeta-intro .intro h2 { font-size: 1.15rem; line-height: 1.25; }
+.mapa-tarjeta-intro .intro .bajada { font-size: 0.8rem; line-height: 1.4; }
+.mapa-tarjeta-intro .intro .actualizado { margin: 8px 0 0; font-size: 0.75rem; }
+.mapa-intro-acciones { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.mapa-intro-acciones .boton { gap: 4px; padding: 6px 8px; font-size: 0.75rem; white-space: nowrap; }
+.mapa-intro-acciones .boton .icono { font-size: 16px; }
+
+/* --- Pantalla completa: mapa + panel de información, sin header ni footer --- */
+.app.mapa-completo { position: fixed; inset: 0; z-index: 1500; background: var(--superficie); }
+.app.mapa-completo .mapa-tarjeta-intro { display: none; }
+
+.mapa-control-completa { margin-top: 10px; }
+.mapa-boton-completa {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 12px 7px 9px;
+  font: inherit; font-size: 12.5px; font-weight: 700; line-height: 1;
+  color: var(--texto); background: var(--superficie);
+  border: 1px solid var(--borde); border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
+  cursor: pointer;
+}
+.mapa-boton-completa[hidden] { display: none; }
+.mapa-boton-completa:hover { background: var(--fondo); }
+.mapa-boton-completa:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+.mapa-boton-completa .material-symbols-outlined { font-size: 19px; margin: 0; }
+.mapa-boton-completa--salir { background: var(--marca); border-color: var(--marca); color: var(--marca-texto); }
+.mapa-boton-completa--salir:hover { background: var(--marca); filter: brightness(0.92); }
+
+@media (max-width: 760px) {
+  .mapa-columna-flotante { top: 10px; left: 10px; bottom: 10px; width: 250px; }
+  .mapa-tarjeta-intro { padding: 10px 12px; }
+  .mapa-tarjeta-intro .intro .bajada { display: none; }
+  .mapa-boton-completa { font-size: 0; gap: 0; padding: 7px; }  /* solo ícono */
+  /* en celular el panel abierto tapa el mapa: sus controles no se superponen al panel */
+  .app:not(.panel-collapsed) .leaflet-top.leaflet-right { display: none; }
+}
 
 /* --- Íconos --- */
 .mapa-ico-rotulo { font-size: 16px !important; vertical-align: -3px !important; margin-right: 4px !important; }

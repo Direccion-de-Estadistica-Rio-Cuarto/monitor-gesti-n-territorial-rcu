@@ -1494,25 +1494,28 @@ a{color:inherit}
   </header>
 
   <main class="mapa-main">
-    <div class="contenedor mapa-cabecera">
+
+<div class="app">
+  <div id="map"></div>
+  <!-- Columna flotante sobre el mapa: título del tablero y, debajo, los filtros -->
+  <div class="mapa-columna-flotante">
+    <div class="mapa-tarjeta-intro">
       <section class="intro">
         <h2>Mapa Interactivo SIG</h2>
         <p class="bajada">Visualización geográfica integral de instituciones, servicios y capas de infraestructura territorial en la Ciudad de Río Cuarto.</p>
         <p class="actualizado"><span class="icono material-symbols-outlined" aria-hidden="true">event_available</span>Datos a octubre de 2026</p>
       </section>
-      <div class="mapa-cabecera-acciones">
-        <a class="boton boton--radar" href="radar_cobertura_barrios.html">
+      <div class="mapa-intro-acciones">
+        <a class="boton boton--chico boton--radar" href="radar_cobertura_barrios.html">
           <span class="icono" aria-hidden="true">radar</span>Radar Barrial
         </a>
-        <a class="boton boton--secundario" href="index.html">
+        <a class="boton boton--chico boton--secundario" href="index.html">
           <span class="icono" aria-hidden="true">arrow_back</span>Volver al Directorio
         </a>
       </div>
     </div>
-
-<div class="app">
-  <div id="map"></div>
-  <div class="filters" id="filters"></div>
+    <div class="filters" id="filters"></div>
+  </div>
   <button type="button" class="panel-toggle-btn" id="panelToggleBtn" aria-label="Ocultar panel lateral" title="Ocultar panel lateral" aria-expanded="true">
     <span class="material-symbols-outlined" id="panelToggleIcon">chevron_right</span>
   </button>
@@ -1555,6 +1558,65 @@ a{color:inherit}
   <script src="assets/conectividad_seguridad_geojson.js"></script>
 <script>
 const map = L.map('map', { zoomControl: false }).setView([-33.125, -64.35], 13);
+
+// ── Pantalla completa: el mapa y su panel de información ocupan toda la pantalla ──
+// Usa la API de pantalla completa del navegador cuando existe; si no (p. ej. iPhone),
+// igual expande el mapa a toda la ventana con CSS (.app.mapa-completo).
+const mapaApp = document.querySelector('.app');
+const ControlPantallaCompleta = L.Control.extend({
+  options: { position: 'topright' },
+  onAdd: function(){
+    const c = L.DomUtil.create('div', 'mapa-control-completa');
+    c.innerHTML =
+      '<button type="button" class="mapa-boton-completa" id="btnMapaCompleto" title="Ver el mapa y el panel en pantalla completa">' +
+        '<span class="material-symbols-outlined" aria-hidden="true">fullscreen</span>Pantalla completa</button>' +
+      '<button type="button" class="mapa-boton-completa mapa-boton-completa--salir" id="btnSalirMapaCompleto" title="Volver a la vista normal (Esc)" hidden>' +
+        '<span class="material-symbols-outlined" aria-hidden="true">fullscreen_exit</span>Salir de pantalla completa</button>';
+    L.DomEvent.disableClickPropagation(c);
+    L.DomEvent.disableScrollPropagation(c);
+    return c;
+  }
+});
+new ControlPantallaCompleta().addTo(map);
+
+function mapaEnPantallaCompleta(){ return mapaApp.classList.contains('mapa-completo'); }
+function aplicarPantallaCompleta(activa, moverFoco){
+  mapaApp.classList.toggle('mapa-completo', activa);
+  const entrar = document.getElementById('btnMapaCompleto');
+  const salir = document.getElementById('btnSalirMapaCompleto');
+  entrar.hidden = activa;
+  salir.hidden = !activa;
+  if(moverFoco) (activa ? salir : entrar).focus();
+  requestAnimationFrame(() => map.invalidateSize());
+}
+function entrarPantallaCompleta(){
+  aplicarPantallaCompleta(true, true);
+  const raiz = document.documentElement;
+  if(document.fullscreenEnabled && raiz.requestFullscreen){
+    raiz.requestFullscreen().catch(() => {});
+  }
+}
+function salirPantallaCompleta(){
+  aplicarPantallaCompleta(false, true);
+  if(document.fullscreenElement && document.exitFullscreen){
+    document.exitFullscreen().catch(() => {});
+  }
+}
+document.getElementById('btnMapaCompleto').addEventListener('click', entrarPantallaCompleta);
+document.getElementById('btnSalirMapaCompleto').addEventListener('click', salirPantallaCompleta);
+// Si el navegador sale de pantalla completa por su cuenta (tecla Esc), volvemos a la vista normal
+document.addEventListener('fullscreenchange', () => {
+  if(!document.fullscreenElement && mapaEnPantallaCompleta()) aplicarPantallaCompleta(false, false);
+  map.invalidateSize();
+});
+// Sin la API del navegador, Esc también sale (salvo que esté abierta la ficha de una institución)
+document.addEventListener('keydown', (e) => {
+  if(e.key !== 'Escape' || !mapaEnPantallaCompleta() || document.fullscreenElement) return;
+  const modal = document.getElementById('institutionModal');
+  if(modal && modal.classList.contains('active')) return;
+  salirPantallaCompleta();
+});
+
 L.control.zoom({ position: 'topright' }).addTo(map);
 
 // Capas base de Argenmap (Instituto Geográfico Nacional de Argentina - IGN) sin requerimiento de API Key
