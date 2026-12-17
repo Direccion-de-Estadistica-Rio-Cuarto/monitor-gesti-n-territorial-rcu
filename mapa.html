@@ -26,12 +26,6 @@
   <link rel="stylesheet" href="css/componentes.css">
   <link rel="stylesheet" href="css/iconos.css">
   <link rel="stylesheet" href="css/tablero.css">
-  <!-- Google Material Icons & Symbols -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
-
   <!-- Leaflet local -->
   <link rel="stylesheet" href="assets/leaflet/leaflet.css">
   <script src="assets/leaflet/leaflet.js"></script>
@@ -1499,34 +1493,37 @@ a{color:inherit}
     </div>
   </header>
 
-  <main style="display:flex; flex-direction:column; flex:1; min-height:0;">
-    <div class="contenedor" style="width:100%; padding-top:14px; padding-bottom:8px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
-      <section class="intro" style="margin:0;">
+  <main class="mapa-main">
+
+<div class="app">
+  <div id="map"></div>
+  <!-- Columna flotante sobre el mapa: título del tablero y, debajo, los filtros -->
+  <div class="mapa-columna-flotante">
+    <div class="mapa-tarjeta-intro">
+      <section class="intro">
         <h2>Mapa Interactivo SIG</h2>
         <p class="bajada">Visualización geográfica integral de instituciones, servicios y capas de infraestructura territorial en la Ciudad de Río Cuarto.</p>
         <p class="actualizado"><span class="icono material-symbols-outlined" aria-hidden="true">event_available</span>Datos a octubre de 2026</p>
       </section>
-      <div style="display:flex; gap:8px; margin-left:auto; flex-wrap:wrap;">
-        <a class="boton boton--radar" href="radar_cobertura_barrios.html">
+      <div class="mapa-intro-acciones">
+        <a class="boton boton--chico boton--radar" href="radar_cobertura_barrios.html">
           <span class="icono" aria-hidden="true">radar</span>Radar Barrial
         </a>
-        <a class="boton boton--secundario" href="index.html">
+        <a class="boton boton--chico boton--secundario" href="index.html">
           <span class="icono" aria-hidden="true">arrow_back</span>Volver al Directorio
         </a>
       </div>
     </div>
-
-<div class="app">
-  <div id="map"></div>
-  <div class="filters" id="filters"></div>
+    <div class="filters" id="filters"></div>
+  </div>
   <button type="button" class="panel-toggle-btn" id="panelToggleBtn" aria-label="Ocultar panel lateral" title="Ocultar panel lateral" aria-expanded="true">
     <span class="material-symbols-outlined" id="panelToggleIcon">chevron_right</span>
   </button>
   <aside id="panel">
     <div class="panel-top-bar">
-      <span class="panel-top-label"><span class="material-symbols-outlined" style="font-size:16px;vertical-align:-3px;margin-right:4px;">info</span>Panel de Información</span>
+      <span class="panel-top-label"><span class="material-symbols-outlined mapa-ico-rotulo">info</span>Panel de Información</span>
       <button type="button" class="panel-collapse-text-btn" id="panelCollapseTextBtn" title="Ocultar panel lateral">
-        <span class="material-symbols-outlined" style="font-size:16px;">first_page</span>Ocultar
+        <span class="material-symbols-outlined mapa-fs-16">first_page</span>Ocultar
       </button>
     </div>
     <div class="empty">
@@ -1561,6 +1558,65 @@ a{color:inherit}
   <script src="assets/conectividad_seguridad_geojson.js"></script>
 <script>
 const map = L.map('map', { zoomControl: false }).setView([-33.125, -64.35], 13);
+
+// ── Pantalla completa: el mapa y su panel de información ocupan toda la pantalla ──
+// Usa la API de pantalla completa del navegador cuando existe; si no (p. ej. iPhone),
+// igual expande el mapa a toda la ventana con CSS (.app.mapa-completo).
+const mapaApp = document.querySelector('.app');
+const ControlPantallaCompleta = L.Control.extend({
+  options: { position: 'topright' },
+  onAdd: function(){
+    const c = L.DomUtil.create('div', 'mapa-control-completa');
+    c.innerHTML =
+      '<button type="button" class="mapa-boton-completa" id="btnMapaCompleto" title="Ver el mapa y el panel en pantalla completa">' +
+        '<span class="material-symbols-outlined" aria-hidden="true">fullscreen</span>Pantalla completa</button>' +
+      '<button type="button" class="mapa-boton-completa mapa-boton-completa--salir" id="btnSalirMapaCompleto" title="Volver a la vista normal (Esc)" hidden>' +
+        '<span class="material-symbols-outlined" aria-hidden="true">fullscreen_exit</span>Salir de pantalla completa</button>';
+    L.DomEvent.disableClickPropagation(c);
+    L.DomEvent.disableScrollPropagation(c);
+    return c;
+  }
+});
+new ControlPantallaCompleta().addTo(map);
+
+function mapaEnPantallaCompleta(){ return mapaApp.classList.contains('mapa-completo'); }
+function aplicarPantallaCompleta(activa, moverFoco){
+  mapaApp.classList.toggle('mapa-completo', activa);
+  const entrar = document.getElementById('btnMapaCompleto');
+  const salir = document.getElementById('btnSalirMapaCompleto');
+  entrar.hidden = activa;
+  salir.hidden = !activa;
+  if(moverFoco) (activa ? salir : entrar).focus();
+  requestAnimationFrame(() => map.invalidateSize());
+}
+function entrarPantallaCompleta(){
+  aplicarPantallaCompleta(true, true);
+  const raiz = document.documentElement;
+  if(document.fullscreenEnabled && raiz.requestFullscreen){
+    raiz.requestFullscreen().catch(() => {});
+  }
+}
+function salirPantallaCompleta(){
+  aplicarPantallaCompleta(false, true);
+  if(document.fullscreenElement && document.exitFullscreen){
+    document.exitFullscreen().catch(() => {});
+  }
+}
+document.getElementById('btnMapaCompleto').addEventListener('click', entrarPantallaCompleta);
+document.getElementById('btnSalirMapaCompleto').addEventListener('click', salirPantallaCompleta);
+// Si el navegador sale de pantalla completa por su cuenta (tecla Esc), volvemos a la vista normal
+document.addEventListener('fullscreenchange', () => {
+  if(!document.fullscreenElement && mapaEnPantallaCompleta()) aplicarPantallaCompleta(false, false);
+  map.invalidateSize();
+});
+// Sin la API del navegador, Esc también sale (salvo que esté abierta la ficha de una institución)
+document.addEventListener('keydown', (e) => {
+  if(e.key !== 'Escape' || !mapaEnPantallaCompleta() || document.fullscreenElement) return;
+  const modal = document.getElementById('institutionModal');
+  if(modal && modal.classList.contains('active')) return;
+  salirPantallaCompleta();
+});
+
 L.control.zoom({ position: 'topright' }).addTo(map);
 
 // Capas base de Argenmap (Instituto Geográfico Nacional de Argentina - IGN) sin requerimiento de API Key
@@ -1604,16 +1660,15 @@ function markerIcon(categoryKey, isNonMunicipal, item){
     let innerIcon = '';
     if(iconPick.type === 'svg'){
       const isCdr = /icon-cdr/i.test(iconPick.value);
-      const fs = isCdr ? '9px' : '15px';
-      innerIcon = '<span class="marker-icon-svg" style="color:#ffffff;display:inline-flex;align-items:center;justify-content:center;font-size:'+fs+';line-height:1;margin:0">'+iconPick.value+'</span>';
+      innerIcon = '<span class="marker-icon-svg mapa-marcador-svg' + (isCdr ? ' mapa-marcador-svg--cdr' : '') + '">'+iconPick.value+'</span>';
     } else if(iconPick.type === 'text'){
-      innerIcon = '<strong style="color:#ffffff;font-size:10px;font-family:\'Google Sans\',sans-serif;font-weight:800;letter-spacing:-.02em">'+iconPick.value+'</strong>';
+      innerIcon = '<strong class="mapa-marcador-texto">'+iconPick.value+'</strong>';
     } else {
-      innerIcon = '<span class="material-symbols-outlined" style="color:#ffffff;font-size:15px;margin:0">'+iconPick.value+'</span>';
+      innerIcon = '<span class="material-symbols-outlined mapa-marcador-ico">'+iconPick.value+'</span>';
     }
     return L.divIcon({
       className: '',
-      html: '<div style="width:26px;height:26px;border-radius:6px;background:'+meta.color+';border:2px solid #ffffff;box-shadow:0 2px 7px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center">'+innerIcon+'</div>',
+      html: '<div class="mapa-marcador-cuadrado" style="--acento:'+meta.color+'">'+innerIcon+'</div>',
       iconSize: [26, 26],
       iconAnchor: [13, 13],
     });
@@ -1622,16 +1677,15 @@ function markerIcon(categoryKey, isNonMunicipal, item){
   let innerIcon = '';
   if(iconPick.type === 'svg'){
     const isCdr = /icon-cdr/i.test(iconPick.value);
-    const fs = isCdr ? '9px' : '15px';
-    innerIcon = '<span class="marker-icon-svg" style="transform:rotate(45deg);color:#ffffff;display:inline-flex;align-items:center;justify-content:center;font-size:'+fs+';line-height:1;margin:0">'+iconPick.value+'</span>';
+    innerIcon = '<span class="marker-icon-svg mapa-marcador-svg mapa-marcador-ico--gota' + (isCdr ? ' mapa-marcador-svg--cdr' : '') + '">'+iconPick.value+'</span>';
   } else if(iconPick.type === 'text'){
-    innerIcon = '<strong style="transform:rotate(45deg);color:#ffffff;font-size:10px;font-family:\'Google Sans\',sans-serif;font-weight:800;letter-spacing:-.02em">'+iconPick.value+'</strong>';
+    innerIcon = '<strong class="mapa-marcador-texto mapa-marcador-ico--gota">'+iconPick.value+'</strong>';
   } else {
-    innerIcon = '<span class="material-symbols-outlined" style="transform:rotate(45deg);color:#ffffff;font-size:15px;margin:0">'+iconPick.value+'</span>';
+    innerIcon = '<span class="material-symbols-outlined mapa-marcador-ico mapa-marcador-ico--gota">'+iconPick.value+'</span>';
   }
   return L.divIcon({
     className: '',
-    html: '<div style="width:28px;height:28px;border-radius:50% 50% 50% 0;background:'+meta.color+';transform:rotate(-45deg);border:2px solid #ffffff;box-shadow:0 2px 6px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center">'+innerIcon+'</div>',
+    html: '<div class="mapa-marcador-gota" style="--acento:'+meta.color+'">'+innerIcon+'</div>',
     iconSize: [28, 28],
     iconAnchor: [14, 28],
   });
@@ -1788,6 +1842,8 @@ function findSectorPPForPoint(lng, lat) {
   let isFiltersMinimized = false;
   const collapsedFilterGroups = new Set();
   const activeCategories = new Set(Object.keys(CATEGORY_META));
+  // Subfiltro de Educación por tipo de gestión (municipal / pública / privada)
+  const activeGestionEdu = new Set(Object.keys(GESTION_EDUCATIVA_META));
 
   const institutionsByBarrio = {};
   if(typeof BARRIOS_GEOJSON !== 'undefined' && BARRIOS_GEOJSON.features){
@@ -1847,7 +1903,7 @@ function findSectorPPForPoint(lng, lat) {
     const bodyEl = document.getElementById('instModalBody');
     if(!modalEl || !bodyEl) return;
 
-    let html = (isExample ? '<div class="badge-example" style="margin-bottom:12px"><span class="material-symbols-outlined">construction</span>Dato de ejemplo</div>' : '');
+    let html = (isExample ? '<div class="badge-example mapa-mb-12"><span class="material-symbols-outlined">construction</span>Dato de ejemplo</div>' : '');
     html += institutionDetailHTML(item);
     bodyEl.innerHTML = html;
 
@@ -1897,7 +1953,7 @@ function findSectorPPForPoint(lng, lat) {
     const p = feature.properties;
     const ilumTxt = p.iluminacion === 1 ? 'Iluminado' : (p.iluminacion === 0 ? 'Sin iluminación' : 'Sin datos');
     const ilumIcon = p.iluminacion === 1 ? 'lightbulb' : 'lightbulb_circle';
-    const ilumColor = p.iluminacion === 1 ? '#D97706' : '#DC2626';
+    const ilumClase = p.iluminacion === 1 ? 'mapa-color-ambar' : 'mapa-color-rojo';
 
     let html = '<div class="epv-detail-card">';
     html += '<div class="epv-detail-header">';
@@ -1905,18 +1961,18 @@ function findSectorPPForPoint(lng, lat) {
     html += '    <h3>' + escapeHTML(p.nombre || 'Espacio Verde Público') + '</h3>';
     html += '    <div class="epv-detail-type">' + escapeHTML(p.tipo || 'Espacio Verde') + (p.barrio_zona ? ' · ' + escapeHTML(p.barrio_zona) : '') + '</div>';
     html += '  </div>';
-    html += '  <span class="material-symbols-outlined" style="font-size:26px;color:#10B981">park</span>';
+    html += '  <span class="material-symbols-outlined mapa-ico-parque">park</span>';
     html += '</div>';
 
     html += '<div class="epv-grid">';
-    html += '  <div class="epv-item"><div class="epv-item-lbl">Iluminación</div><div class="epv-item-val" style="color:'+ilumColor+'"><span class="material-symbols-outlined" style="font-size:14px">'+ilumIcon+'</span>' + ilumTxt + '</div></div>';
+    html += '  <div class="epv-item"><div class="epv-item-lbl">Iluminación</div><div class="epv-item-val '+ilumClase+'"><span class="material-symbols-outlined mapa-fs-14">'+ilumIcon+'</span>' + ilumTxt + '</div></div>';
     html += '  <div class="epv-item"><div class="epv-item-lbl">Veredas</div><div class="epv-item-val">' + (p.veredas_material === 1 ? 'Pavimentadas' : 'Tierra / Mixtas') + '</div></div>';
     html += '  <div class="epv-item"><div class="epv-item-lbl">Arbolado</div><div class="epv-item-val">' + (p.espacio_verde_y_arbolado === 1 ? 'Presente' : 'Escaso') + '</div></div>';
     html += '  <div class="epv-item"><div class="epv-item-lbl">Vitalidad</div><div class="epv-item-val">' + escapeHTML(p.indice_vitalidad_cuali || 'Media') + '</div></div>';
-    if(p.actividades) html += '  <div class="epv-item" style="grid-column: span 2"><div class="epv-item-lbl">Actividades</div><div class="epv-item-val">' + escapeHTML(p.actividades) + '</div></div>';
+    if(p.actividades) html += '  <div class="epv-item mapa-col-doble"><div class="epv-item-lbl">Actividades</div><div class="epv-item-val">' + escapeHTML(p.actividades) + '</div></div>';
     html += '</div>';
 
-    html += '<button class="clear-barrio-btn" id="clearEpvBtn" style="margin-top:12px"><span class="material-symbols-outlined" style="font-size:15px;margin:0">close</span>Volver</button>';
+    html += '<button class="clear-barrio-btn mapa-mt-12" id="clearEpvBtn"><span class="material-symbols-outlined mapa-ico-15">close</span>Volver</button>';
     html += '</div>';
 
     document.getElementById('panel').innerHTML = html;
@@ -2009,12 +2065,12 @@ function findSectorPPForPoint(lng, lat) {
     const isOutOfGrid = (vial.pct_tierra === 100 && (vial.linea_codigo === 'LINEA 104' || vial.linea_codigo === 'LINEA 105'));
     let note = '';
     if(isOutOfGrid){
-      note = '<div style="font-size:10.5px;color:var(--ink-soft);margin-top:6px;font-style:italic">Nota: Tramo suburbano/interurbano fuera del relevamiento catastral de pavimento municipal.</div>';
+      note = '<div class="mapa-nota">Nota: Tramo suburbano/interurbano fuera del relevamiento catastral de pavimento municipal.</div>';
     }
 
     let html = '<div class="vial-stats-box">';
     html += '  <div class="vial-stats-title">';
-    html += '    <span class="material-symbols-outlined" style="font-size:16px;color:var(--brand-d);margin:0">add_road</span>';
+    html += '    <span class="material-symbols-outlined mapa-ico-seccion">add_road</span>';
     html += '    <span>Calzada por Línea (' + (vial.total_km || '0') + ' km)</span>';
     html += '  </div>';
     html += '  <div class="vial-progress-bar">';
@@ -2030,19 +2086,19 @@ function findSectorPPForPoint(lng, lat) {
     html += '  </div>';
     html += '  <div class="vial-grid">';
     html += '    <div class="vial-item">';
-    html += '      <div class="vial-item-val" style="color:#1e293b">' + vial.pct_pavimento + '%</div>';
-    html += '      <div class="vial-item-pct" style="color:var(--ink-soft)">' + vial.pavimentada_km + ' km</div>';
-    html += '      <div class="vial-item-lbl"><span class="vial-legend-dot" style="background:#334155"></span>Pavimento</div>';
+    html += '      <div class="vial-item-val mapa-color-pizarra-texto">' + vial.pct_pavimento + '%</div>';
+    html += '      <div class="vial-item-pct mapa-texto-suave">' + vial.pavimentada_km + ' km</div>';
+    html += '      <div class="vial-item-lbl"><span class="vial-legend-dot mapa-fondo-pizarra"></span>Pavimento</div>';
     html += '    </div>';
     html += '    <div class="vial-item">';
-    html += '      <div class="vial-item-val" style="color:#0369a1">' + vial.pct_cordon + '%</div>';
-    html += '      <div class="vial-item-pct" style="color:var(--ink-soft)">' + vial.cordon_cuneta_km + ' km</div>';
-    html += '      <div class="vial-item-lbl"><span class="vial-legend-dot" style="background:#0284c7"></span>Cordón C.</div>';
+    html += '      <div class="vial-item-val mapa-color-azul-fuerte">' + vial.pct_cordon + '%</div>';
+    html += '      <div class="vial-item-pct mapa-texto-suave">' + vial.cordon_cuneta_km + ' km</div>';
+    html += '      <div class="vial-item-lbl"><span class="vial-legend-dot mapa-fondo-azul"></span>Cordón C.</div>';
     html += '    </div>';
     html += '    <div class="vial-item">';
-    html += '      <div class="vial-item-val" style="color:#b45309">' + vial.pct_tierra + '%</div>';
-    html += '      <div class="vial-item-pct" style="color:var(--ink-soft)">' + vial.tierra_km + ' km</div>';
-    html += '      <div class="vial-item-lbl"><span class="vial-legend-dot" style="background:#d97706"></span>Tierra</div>';
+    html += '      <div class="vial-item-val mapa-color-ambar-texto">' + vial.pct_tierra + '%</div>';
+    html += '      <div class="vial-item-pct mapa-texto-suave">' + vial.tierra_km + ' km</div>';
+    html += '      <div class="vial-item-lbl"><span class="vial-legend-dot mapa-fondo-ambar"></span>Tierra</div>';
     html += '    </div>';
     html += '  </div>';
     html += note;
@@ -2057,18 +2113,18 @@ function findSectorPPForPoint(lng, lat) {
     const adaptadasCount = list.filter(l => l.adaptada_discapacidad).length;
     const pctAdaptadas = totalLineas > 0 ? ((adaptadasCount / totalLineas) * 100).toFixed(1) : '0.0';
 
-    let html = '<div class="epv-detail-card" style="border-top:4px solid var(--brand)">';
+    let html = '<div class="epv-detail-card mapa-borde-sup">';
     html += '<div class="epv-detail-header">';
     html += '  <div>';
-    html += '    <div style="font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--brand)">Infraestructura y Accesibilidad</div>';
-    html += '    <h3 style="margin:2px 0 4px">Calzada y Accesibilidad por Línea</h3>';
+    html += '    <div class="mapa-antetitulo mapa-color-marca">Infraestructura y Accesibilidad</div>';
+    html += '    <h3 class="mapa-titulo-tarjeta">Calzada y Accesibilidad por Línea</h3>';
     html += '    <div class="epv-detail-type">Distribución de Pavimento, Cordón Cuneta y Unidades Adaptadas</div>';
     html += '  </div>';
-    html += '  <span class="material-symbols-outlined" style="font-size:28px;color:var(--brand)">directions_bus</span>';
+    html += '  <span class="material-symbols-outlined mapa-ico-tarjeta mapa-color-marca">directions_bus</span>';
     html += '</div>';
 
     // KPI Card de Accesibilidad
-    html += '<div class="transporte-kpi-card" style="margin-bottom:10px">';
+    html += '<div class="transporte-kpi-card mapa-mb-10">';
     html += '  <div class="kpi-accesibilidad-head">';
     html += '    <div class="kpi-accesibilidad-icon"><span class="material-symbols-outlined">accessible</span></div>';
     html += '    <div class="kpi-accesibilidad-info">';
@@ -2080,7 +2136,7 @@ function findSectorPPForPoint(lng, lat) {
     html += '  <div class="kpi-accesibilidad-sub">Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas (circulan días hábiles, fines de semana y feriados)</div>';
     html += '</div>';
 
-    html += '<div style="font-size:11.5px;color:var(--ink-soft);margin-bottom:8px;line-height:1.4">';
+    html += '<div class="mapa-bajada-panel mapa-lh-14">';
     html += 'Cruce geoespacial con la red vial municipal y estado de accesibilidad para personas con discapacidad.';
     html += '</div>';
 
@@ -2089,11 +2145,11 @@ function findSectorPPForPoint(lng, lat) {
     html += '  <thead>';
     html += '    <tr>';
     html += '      <th>Línea</th>';
-    html += '      <th style="text-align:center" title="Accesibilidad: Unidades adaptadas con rampas y piso bajo"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle">accessible</span></th>';
-    html += '      <th style="text-align:right">Total</th>';
-    html += '      <th style="text-align:right;color:#334155">% Pav.</th>';
-    html += '      <th style="text-align:right;color:#0284c7">% C.C.</th>';
-    html += '      <th style="text-align:right;color:#d97706">% Tierra</th>';
+    html += '      <th class="mapa-centro" title="Accesibilidad: Unidades adaptadas con rampas y piso bajo"><span class="material-symbols-outlined mapa-ico-linea">accessible</span></th>';
+    html += '      <th class="mapa-der">Total</th>';
+    html += '      <th class="mapa-der mapa-color-pizarra">% Pav.</th>';
+    html += '      <th class="mapa-der mapa-color-azul">% C.C.</th>';
+    html += '      <th class="mapa-der mapa-color-ambar">% Tierra</th>';
     html += '    </tr>';
     html += '  </thead>';
     html += '  <tbody>';
@@ -2101,16 +2157,16 @@ function findSectorPPForPoint(lng, lat) {
     list.forEach(l => {
       const isAdaptada = !!l.adaptada_discapacidad;
       const accBadge = isAdaptada
-        ? '<span class="chip-adaptada" title="Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas (circulan días hábiles, fines de semana y feriados)"><span class="material-symbols-outlined" style="font-size:12px;margin:0">accessible</span> Sí (Hábiles y Finde/Fer.)</span>'
-        : '<span style="color:var(--ink-soft);font-size:11px" title="Unidad estándar">—</span>';
+        ? '<span class="chip-adaptada" title="Unidades adaptadas con rampas y piso bajo para discapacitados y sillas de ruedas (circulan días hábiles, fines de semana y feriados)"><span class="material-symbols-outlined mapa-ico-12">accessible</span> Sí (Hábiles y Finde/Fer.)</span>'
+        : '<span class="mapa-texto-suave mapa-fs-11" title="Unidad estándar">—</span>';
 
       html += '<tr class="vial-row-clickable" data-select-linea="' + escapeHTML(l.linea_codigo) + '" title="Hacé clic para ver recorrido en el mapa">';
-      html += '  <td><span class="linea-chip-pill" style="background:' + l.color + ';display:inline-block;margin-right:4px;vertical-align:middle"></span><strong>' + escapeHTML(l.linea) + '</strong></td>';
-      html += '  <td style="text-align:center">' + accBadge + '</td>';
-      html += '  <td style="text-align:right;font-size:10.5px;color:var(--ink-soft)">' + l.total_km + 'k</td>';
-      html += '  <td style="text-align:right;font-weight:700;color:#1e293b">' + l.pct_pavimento + '%</td>';
-      html += '  <td style="text-align:right;font-weight:700;color:#0284c7">' + l.pct_cordon + '%</td>';
-      html += '  <td style="text-align:right;font-weight:700;color:#b45309">' + l.pct_tierra + '%</td>';
+      html += '  <td><span class="linea-chip-pill mapa-acento-fondo mapa-chip-en-tabla" style="--acento:' + l.color + '"></span><strong>' + escapeHTML(l.linea) + '</strong></td>';
+      html += '  <td class="mapa-centro">' + accBadge + '</td>';
+      html += '  <td class="mapa-der mapa-fs-105 mapa-texto-suave">' + l.total_km + 'k</td>';
+      html += '  <td class="mapa-der mapa-negrita mapa-color-pizarra-texto">' + l.pct_pavimento + '%</td>';
+      html += '  <td class="mapa-der mapa-negrita mapa-color-azul">' + l.pct_cordon + '%</td>';
+      html += '  <td class="mapa-der mapa-negrita mapa-color-ambar-texto">' + l.pct_tierra + '%</td>';
       html += '</tr>';
     });
 
@@ -2118,7 +2174,7 @@ function findSectorPPForPoint(lng, lat) {
     html += '</table>';
     html += '</div>';
 
-    html += '<button class="clear-barrio-btn" id="closeVialCompareBtn" style="margin-top:12px"><span class="material-symbols-outlined" style="font-size:15px;margin:0">close</span>Volver</button>';
+    html += '<button class="clear-barrio-btn mapa-mt-12" id="closeVialCompareBtn"><span class="material-symbols-outlined mapa-ico-15">close</span>Volver</button>';
     html += '</div>';
 
     document.getElementById('panel').innerHTML = html;
@@ -2134,7 +2190,7 @@ function findSectorPPForPoint(lng, lat) {
   function renderColectivoPanel(feature){
     const p = feature.properties;
     const servIcon = p.es_fin_de_semana ? 'calendar_month' : 'schedule';
-    const servColor = p.es_fin_de_semana ? '#92400e' : '#0369a1';
+    const servClase = p.es_fin_de_semana ? 'mapa-color-marron' : 'mapa-color-azul-fuerte';
     const barriosTraversados = getBarriosForLineaFeature(p.id, p.linea_codigo);
 
     const trazaVial = (typeof ANALISIS_VIAL_COLECTIVOS !== 'undefined')
@@ -2142,21 +2198,21 @@ function findSectorPPForPoint(lng, lat) {
          ANALISIS_VIAL_COLECTIVOS.detalle_trazas?.find(t => t.linea_codigo === p.linea_codigo || t.id === p.id))
       : null;
 
-    let html = '<div class="epv-detail-card" style="border-top:4px solid ' + (p.color || '#7C3AED') + '">';
+    let html = '<div class="epv-detail-card mapa-borde-sup" style="--acento:' + (p.color || '#7C3AED') + '">';
     html += '<div class="epv-detail-header">';
     html += '  <div>';
-    html += '    <div style="font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:' + (p.color || '#7C3AED') + '">' + escapeHTML(p.linea) + '</div>';
-    html += '    <h3 style="margin:2px 0 4px">' + escapeHTML(p.nombre) + '</h3>';
+    html += '    <div class="mapa-antetitulo mapa-acento-texto">' + escapeHTML(p.linea) + '</div>';
+    html += '    <h3 class="mapa-titulo-tarjeta">' + escapeHTML(p.nombre) + '</h3>';
     html += '    <div class="epv-detail-type">Transporte Urbano de Pasajeros · Río Cuarto</div>';
     html += '  </div>';
-    html += '  <span class="material-symbols-outlined" style="font-size:28px;color:' + (p.color || '#7C3AED') + '">directions_bus</span>';
+    html += '  <span class="material-symbols-outlined mapa-ico-tarjeta mapa-acento-texto">directions_bus</span>';
     html += '</div>';
 
     html += '<div class="epv-grid">';
-    html += '  <div class="epv-item"><div class="epv-item-lbl">Servicio</div><div class="epv-item-val" style="color:' + servColor + ';font-weight:700"><span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;margin-right:3px">' + servIcon + '</span>' + escapeHTML(p.servicio) + '</div></div>';
+    html += '  <div class="epv-item"><div class="epv-item-lbl">Servicio</div><div class="epv-item-val mapa-negrita ' + servClase + '"><span class="material-symbols-outlined mapa-ico-linea mapa-mr-3">' + servIcon + '</span>' + escapeHTML(p.servicio) + '</div></div>';
     html += '  <div class="epv-item"><div class="epv-item-lbl">Modalidad</div><div class="epv-item-val">' + (p.es_fin_de_semana ? 'Fin de semana y feriados' : 'Días hábiles') + '</div></div>';
     if(p.ramal && p.ramal !== 'Línea 1' && p.ramal !== 'Línea 101'){
-      html += '  <div class="epv-item" style="grid-column:span 2"><div class="epv-item-lbl">Ramal / Variante</div><div class="epv-item-val">' + escapeHTML(p.ramal) + '</div></div>';
+      html += '  <div class="epv-item mapa-col-doble"><div class="epv-item-lbl">Ramal / Variante</div><div class="epv-item-val">' + escapeHTML(p.ramal) + '</div></div>';
     }
     html += '</div>';
 
@@ -2177,8 +2233,8 @@ function findSectorPPForPoint(lng, lat) {
       html += '  <div class="accesibilidad-header">';
       html += '    <div class="accesibilidad-icon-wrap regular"><span class="material-symbols-outlined">accessible</span></div>';
       html += '    <div>';
-      html += '      <div class="accesibilidad-tag" style="color:var(--ink-soft)">Accesibilidad Convencional</div>';
-      html += '      <div class="accesibilidad-title" style="font-size:11.5px">Unidades estándar de piso regular</div>';
+      html += '      <div class="accesibilidad-tag mapa-texto-suave">Accesibilidad Convencional</div>';
+      html += '      <div class="accesibilidad-title mapa-fs-115">Unidades estándar de piso regular</div>';
       html += '    </div>';
       html += '  </div>';
       html += '</div>';
@@ -2190,16 +2246,16 @@ function findSectorPPForPoint(lng, lat) {
 
     html += '<div class="colectivo-barrios-box">';
     html += '  <div class="colectivo-barrios-title">';
-    html += '    <span class="material-symbols-outlined" style="color:var(--brand-d);font-size:16px;margin:0">location_city</span>';
+    html += '    <span class="material-symbols-outlined mapa-ico-seccion">location_city</span>';
     html += '    <span>Barrios que atraviesa este recorrido (' + barriosTraversados.length + ')</span>';
     html += '  </div>';
     if(barriosTraversados.length === 0){
-      html += '<div style="font-size:11.5px;color:var(--ink-soft)">Recorrido suburbano o de enlace sin cruce directo con la delimitación barrial urbana central.</div>';
+      html += '<div class="mapa-fs-115 mapa-texto-suave">Recorrido suburbano o de enlace sin cruce directo con la delimitación barrial urbana central.</div>';
     } else {
       html += '<div class="colectivo-barrios-list">';
       barriosTraversados.forEach(b => {
         html += '<button type="button" class="colectivo-barrio-chip" data-goto-barrio="' + escapeHTML(b) + '" title="Ver información del barrio ' + escapeHTML(b) + '">';
-        html += '  <span class="material-symbols-outlined" style="font-size:12px;margin:0;color:var(--brand)">location_on</span>';
+        html += '  <span class="material-symbols-outlined mapa-ico-12 mapa-color-marca">location_on</span>';
         html += '  <span>' + escapeHTML(b) + '</span>';
         html += '</button>';
       });
@@ -2207,7 +2263,7 @@ function findSectorPPForPoint(lng, lat) {
     }
     html += '</div>';
 
-    html += '<button class="clear-barrio-btn" id="clearColectivoBtn" style="margin-top:12px"><span class="material-symbols-outlined" style="font-size:15px;margin:0">close</span>Restablecer vista</button>';
+    html += '<button class="clear-barrio-btn mapa-mt-12" id="clearColectivoBtn"><span class="material-symbols-outlined mapa-ico-15">close</span>Restablecer vista</button>';
     html += '</div>';
 
     document.getElementById('panel').innerHTML = html;
@@ -2244,18 +2300,18 @@ function findSectorPPForPoint(lng, lat) {
       ? ANALISIS_VIAL_COLECTIVOS.resumen_lineas.find(l => l.linea_codigo === lineCode)
       : null;
 
-    let html = '<div class="epv-detail-card" style="border-top:4px solid ' + color + '">';
+    let html = '<div class="epv-detail-card mapa-borde-sup" style="--acento:' + color + '">';
     html += '<div class="epv-detail-header">';
     html += '  <div>';
-    html += '    <div style="font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:' + color + '">Línea de Colectivo</div>';
-    html += '    <h3 style="margin:2px 0 4px">' + escapeHTML(lineaName) + '</h3>';
+    html += '    <div class="mapa-antetitulo mapa-acento-texto">Línea de Colectivo</div>';
+    html += '    <h3 class="mapa-titulo-tarjeta">' + escapeHTML(lineaName) + '</h3>';
     html += '    <div class="epv-detail-type">Transporte Urbano de Pasajeros · ' + lineFeatures.length + (lineFeatures.length === 1 ? ' traza registrada' : ' trazas registradas') + '</div>';
     html += '  </div>';
-    html += '  <span class="material-symbols-outlined" style="font-size:28px;color:' + color + '">directions_bus</span>';
+    html += '  <span class="material-symbols-outlined mapa-ico-tarjeta mapa-acento-texto">directions_bus</span>';
     html += '</div>';
 
     html += '<div class="epv-grid">';
-    html += '  <div class="epv-item"><div class="epv-item-lbl">Servicios</div><div class="epv-item-val" style="font-weight:700">' + Array.from(servSet).join(', ') + '</div></div>';
+    html += '  <div class="epv-item"><div class="epv-item-lbl">Servicios</div><div class="epv-item-val mapa-negrita">' + Array.from(servSet).join(', ') + '</div></div>';
     html += '  <div class="epv-item"><div class="epv-item-lbl">Modalidad</div><div class="epv-item-val">' + (lineFeatures.length > 1 ? 'Habitual y Fin de Semana' : 'Habitual') + '</div></div>';
     html += '</div>';
 
@@ -2277,8 +2333,8 @@ function findSectorPPForPoint(lng, lat) {
       html += '  <div class="accesibilidad-header">';
       html += '    <div class="accesibilidad-icon-wrap regular"><span class="material-symbols-outlined">accessible</span></div>';
       html += '    <div>';
-      html += '      <div class="accesibilidad-tag" style="color:var(--ink-soft)">Accesibilidad Convencional</div>';
-      html += '      <div class="accesibilidad-title" style="font-size:11.5px">Unidades estándar de piso regular</div>';
+      html += '      <div class="accesibilidad-tag mapa-texto-suave">Accesibilidad Convencional</div>';
+      html += '      <div class="accesibilidad-title mapa-fs-115">Unidades estándar de piso regular</div>';
       html += '    </div>';
       html += '  </div>';
       html += '</div>';
@@ -2290,16 +2346,16 @@ function findSectorPPForPoint(lng, lat) {
 
     html += '<div class="colectivo-barrios-box">';
     html += '  <div class="colectivo-barrios-title">';
-    html += '    <span class="material-symbols-outlined" style="color:var(--brand-d);font-size:16px;margin:0">location_city</span>';
+    html += '    <span class="material-symbols-outlined mapa-ico-seccion">location_city</span>';
     html += '    <span>Barrios que atraviesa (' + barriosTraversados.length + ')</span>';
     html += '  </div>';
     if(barriosTraversados.length === 0){
-      html += '<div style="font-size:11.5px;color:var(--ink-soft)">Recorrido suburbano o de enlace sin cruce directo con la delimitación barrial urbana central.</div>';
+      html += '<div class="mapa-fs-115 mapa-texto-suave">Recorrido suburbano o de enlace sin cruce directo con la delimitación barrial urbana central.</div>';
     } else {
       html += '<div class="colectivo-barrios-list">';
       barriosTraversados.forEach(b => {
         html += '<button type="button" class="colectivo-barrio-chip" data-goto-barrio="' + escapeHTML(b) + '" title="Ver información del barrio ' + escapeHTML(b) + '">';
-        html += '  <span class="material-symbols-outlined" style="font-size:12px;margin:0;color:var(--brand)">location_on</span>';
+        html += '  <span class="material-symbols-outlined mapa-ico-12 mapa-color-marca">location_on</span>';
         html += '  <span>' + escapeHTML(b) + '</span>';
         html += '</button>';
       });
@@ -2307,7 +2363,7 @@ function findSectorPPForPoint(lng, lat) {
     }
     html += '</div>';
 
-    html += '<button class="clear-barrio-btn" id="clearColectivoLineBtn" style="margin-top:12px"><span class="material-symbols-outlined" style="font-size:15px;margin:0">close</span>Restablecer vista</button>';
+    html += '<button class="clear-barrio-btn mapa-mt-12" id="clearColectivoLineBtn"><span class="material-symbols-outlined mapa-ico-15">close</span>Restablecer vista</button>';
     html += '</div>';
 
     document.getElementById('panel').innerHTML = html;
@@ -2401,7 +2457,7 @@ function findSectorPPForPoint(lng, lat) {
       dotsSvg += '<circle cx="' + pt.x + '" cy="' + pt.y + '" r="3" fill="var(--brand)" stroke="#ffffff" stroke-width="1"/>';
     });
 
-    const svgChart = '<svg viewBox="-105 -105 210 210" style="width:100%;max-width:230px;height:auto;margin:0 auto;display:block">' +
+    const svgChart = '<svg viewBox="-105 -105 210 210" class="mapa-radar-svg">' +
       circlesSvg +
       axesSvg +
       promSvg +
@@ -2412,43 +2468,43 @@ function findSectorPPForPoint(lng, lat) {
     let html = '<div class="radar-card">';
     html += '  <div class="radar-card-header">';
     html += '    <div class="radar-card-title">';
-    html += '      <span class="material-symbols-outlined" style="color:var(--brand-d);font-size:16px;margin:0">radar</span>';
+    html += '      <span class="material-symbols-outlined mapa-ico-seccion">radar</span>';
     html += '      <span>Cobertura de Infraestructura</span>';
     html += '    </div>';
     html += '    <span class="radar-global-badge">Índice: ' + data.indice_cobertura_global + '%</span>';
     html += '  </div>';
-    html += '  <div style="font-size:11px;color:var(--ink-soft);margin-bottom:6px">Superposición multidimensional de servicios en el polígono barrial</div>';
+    html += '  <div class="mapa-fs-11 mapa-texto-suave mapa-mb-6">Superposición multidimensional de servicios en el polígono barrial</div>';
 
     html += '  <div class="radar-chart-wrap">' + svgChart + '</div>';
 
     html += '  <div class="radar-legend-row">';
-    html += '    <span><span class="radar-legend-dot" style="background:var(--brand)"></span>' + escapeHTML(data.nombre) + '</span>';
-    html += '    <span><span class="radar-legend-dot" style="background:#94a3b8;border:1px dashed #475569"></span>Promedio Ciudad</span>';
+    html += '    <span><span class="radar-legend-dot mapa-fondo-marca"></span>' + escapeHTML(data.nombre) + '</span>';
+    html += '    <span><span class="radar-legend-dot mapa-punto-promedio"></span>Promedio Ciudad</span>';
     html += '  </div>';
 
     html += '  <div class="radar-vial-box">';
     html += '    <div class="radar-subhead">';
-    html += '      <span class="material-symbols-outlined" style="font-size:14px;color:var(--ink-soft);margin:0">add_road</span>';
+    html += '      <span class="material-symbols-outlined mapa-ico-14 mapa-texto-suave">add_road</span>';
     html += '      <span>Red Vial del Barrio</span>';
     html += '    </div>';
-    html += '    <div class="vial-progress-bar" style="margin:4px 0 6px">';
-    html += '      <div style="width:' + data.pavimento + '%;background:#334155" title="Pavimento: ' + data.pavimento + '%"></div>';
-    html += '      <div style="width:' + data.cordon_cuneta + '%;background:#0284c7" title="Cordón Cuneta: ' + data.cordon_cuneta + '%"></div>';
-    html += '      <div style="width:' + data.calles_tierra + '%;background:#d97706" title="Calle de Tierra: ' + data.calles_tierra + '%"></div>';
+    html += '    <div class="vial-progress-bar mapa-barra-radar">';
+    html += '      <div class="mapa-fondo-pizarra" style="width:' + data.pavimento + '%" title="Pavimento: ' + data.pavimento + '%"></div>';
+    html += '      <div class="mapa-fondo-azul" style="width:' + data.cordon_cuneta + '%" title="Cordón Cuneta: ' + data.cordon_cuneta + '%"></div>';
+    html += '      <div class="mapa-fondo-ambar" style="width:' + data.calles_tierra + '%" title="Calle de Tierra: ' + data.calles_tierra + '%"></div>';
     html += '    </div>';
     html += '    <div class="radar-vial-pills">';
-    html += '      <div class="radar-vial-pill"><strong style="color:#1e293b">' + data.pavimento + '%</strong><span>Pavimento</span></div>';
-    html += '      <div class="radar-vial-pill"><strong style="color:#0369a1">' + data.cordon_cuneta + '%</strong><span>Cordón C.</span></div>';
-    html += '      <div class="radar-vial-pill"><strong style="color:#b45309">' + data.calles_tierra + '%</strong><span>Tierra</span></div>';
+    html += '      <div class="radar-vial-pill"><strong class="mapa-color-pizarra-texto">' + data.pavimento + '%</strong><span>Pavimento</span></div>';
+    html += '      <div class="radar-vial-pill"><strong class="mapa-color-azul-fuerte">' + data.cordon_cuneta + '%</strong><span>Cordón C.</span></div>';
+    html += '      <div class="radar-vial-pill"><strong class="mapa-color-ambar-texto">' + data.calles_tierra + '%</strong><span>Tierra</span></div>';
     html += '    </div>';
     html += '  </div>';
 
     html += '  <div class="radar-services-grid">';
-    html += '    <div class="radar-serv-item"><span class="material-symbols-outlined" style="color:#0ea5e9">water_drop</span><div><strong>' + data.red_agua + '%</strong><small>Agua</small></div></div>';
-    html += '    <div class="radar-serv-item"><span class="material-symbols-outlined" style="color:#6366f1">water_damage</span><div><strong>' + data.red_cloacas + '%</strong><small>Cloacas</small></div></div>';
-    html += '    <div class="radar-serv-item"><span class="material-symbols-outlined" style="color:#f59e0b">local_fire_department</span><div><strong>' + data.red_gas + '%</strong><small>Gas</small></div></div>';
-    html += '    <div class="radar-serv-item"><span class="material-symbols-outlined" style="color:#eab308">lightbulb</span><div><strong>' + data.red_luminarias + '%</strong><small>Luminarias</small></div></div>';
-    html += '    <div class="radar-serv-item" style="grid-column:span 2"><span class="material-symbols-outlined" style="color:#10b981">park</span><div><strong>' + data.espacios_verdes_count + ' espacios verdes</strong><small>Índice cobertura: ' + data.espacios_verdes + '%</small></div></div>';
+    html += '    <div class="radar-serv-item"><span class="material-symbols-outlined mapa-color-agua">water_drop</span><div><strong>' + data.red_agua + '%</strong><small>Agua</small></div></div>';
+    html += '    <div class="radar-serv-item"><span class="material-symbols-outlined mapa-color-cloacas">water_damage</span><div><strong>' + data.red_cloacas + '%</strong><small>Cloacas</small></div></div>';
+    html += '    <div class="radar-serv-item"><span class="material-symbols-outlined mapa-color-gas">local_fire_department</span><div><strong>' + data.red_gas + '%</strong><small>Gas</small></div></div>';
+    html += '    <div class="radar-serv-item"><span class="material-symbols-outlined mapa-color-luminarias">lightbulb</span><div><strong>' + data.red_luminarias + '%</strong><small>Luminarias</small></div></div>';
+    html += '    <div class="radar-serv-item mapa-col-doble"><span class="material-symbols-outlined mapa-color-verdes">park</span><div><strong>' + data.espacios_verdes_count + ' espacios verdes</strong><small>Índice cobertura: ' + data.espacios_verdes + '%</small></div></div>';
     html += '  </div>';
     html += '</div>';
 
@@ -2489,19 +2545,19 @@ function findSectorPPForPoint(lng, lat) {
     html += '  <h3>' + escapeHTML(barrioName) + '</h3>';
     html += '  <span class="barrio-summary-badge">' + insts.length + ' espacios</span>';
     html += '</div>';
-    html += '<div style="font-size:11.5px;color:var(--ink-soft);margin-bottom:8px">División Territorial Barrial · Río Cuarto</div>';
+    html += '<div class="mapa-bajada-panel">División Territorial Barrial · Río Cuarto</div>';
 
     if(pob != null || hogares != null || semaforosEnBarrio.length > 0 || wifiEnBarrio.length > 0){
       html += '<div class="barrio-stat-grid">';
       if(pob != null) html += '<div class="barrio-stat-box"><div class="barrio-stat-val">' + Number(pob).toLocaleString('es-AR') + '</div><div class="barrio-stat-lbl">Habitantes</div></div>';
       if(hogares != null) html += '<div class="barrio-stat-box"><div class="barrio-stat-val">' + Number(hogares).toLocaleString('es-AR') + '</div><div class="barrio-stat-lbl">Hogares</div></div>';
-      if(semaforosEnBarrio.length > 0) html += '<div class="barrio-stat-box" style="border-left:3px solid #EF4444"><div class="barrio-stat-val" style="color:#DC2626">🚦 ' + semaforosEnBarrio.length + '</div><div class="barrio-stat-lbl">Semáforos</div></div>';
-      if(wifiEnBarrio.length > 0) html += '<div class="barrio-stat-box" style="border-left:3px solid #06B6D4"><div class="barrio-stat-val" style="color:#0891B2">📶 ' + wifiEnBarrio.length + '</div><div class="barrio-stat-lbl">Puntos Wi-Fi</div></div>';
+      if(semaforosEnBarrio.length > 0) html += '<div class="barrio-stat-box mapa-borde-izq mapa-acento-semaforo"><div class="barrio-stat-val mapa-color-rojo">🚦 ' + semaforosEnBarrio.length + '</div><div class="barrio-stat-lbl">Semáforos</div></div>';
+      if(wifiEnBarrio.length > 0) html += '<div class="barrio-stat-box mapa-borde-izq mapa-acento-wifi"><div class="barrio-stat-val mapa-color-cian">📶 ' + wifiEnBarrio.length + '</div><div class="barrio-stat-lbl">Puntos Wi-Fi</div></div>';
       html += '</div>';
     }
 
     if(Object.keys(catCounts).length > 0){
-      html += '<div class="chip-row" style="margin-top:10px">';
+      html += '<div class="chip-row mapa-mt-10">';
       Object.keys(catCounts).forEach(c => {
         const meta = CATEGORY_META[c] || { label: c, chip: 'tint-cemento', icon: 'place' };
         html += '<span class="cat-chip ' + meta.chip + '">' + categoryIconHTML(meta) + meta.label + ' (' + catCounts[c] + ')</span>';
@@ -2509,7 +2565,7 @@ function findSectorPPForPoint(lng, lat) {
       html += '</div>';
     }
 
-    html += '<button class="clear-barrio-btn" id="clearBarrioBtn"><span class="material-symbols-outlined" style="font-size:15px;margin:0">close</span>Restablecer vista de la ciudad</button>';
+    html += '<button class="clear-barrio-btn" id="clearBarrioBtn"><span class="material-symbols-outlined mapa-ico-15">close</span>Restablecer vista de la ciudad</button>';
     html += '</div>';
 
     if(vuln){
@@ -2530,7 +2586,7 @@ function findSectorPPForPoint(lng, lat) {
       html += '<div class="vulnerabilidad-card">';
       html += '  <div class="vulnerabilidad-header">';
       html += '    <div class="vulnerabilidad-title">';
-      html += '      <span class="material-symbols-outlined" style="color:var(--c-nutricion);font-size:17px">analytics</span>';
+      html += '      <span class="material-symbols-outlined mapa-ico-nbi">analytics</span>';
       html += '      <span>Vulnerabilidad (NBI)</span>';
       html += '    </div>';
       html += '    <span class="vulnerabilidad-badge ' + badgeClass + '">' + nbiPct + '% de Hogares</span>';
@@ -2543,7 +2599,7 @@ function findSectorPPForPoint(lng, lat) {
       html += '    <div class="nbi-item"><span class="nbi-lbl"><span class="material-symbols-outlined">water_damage</span>Sanitario</span><strong class="nbi-val">' + nbiSan + '</strong></div>';
       html += '    <div class="nbi-item"><span class="nbi-lbl"><span class="material-symbols-outlined">home_repair_service</span>Vivienda</span><strong class="nbi-val">' + nbiViv + '</strong></div>';
       html += '    <div class="nbi-item"><span class="nbi-lbl"><span class="material-symbols-outlined">school</span>Escolaridad</span><strong class="nbi-val">' + nbiEsc + '</strong></div>';
-      html += '    <div class="nbi-item" style="grid-column: span 2"><span class="nbi-lbl"><span class="material-symbols-outlined">payments</span>Capacidad de Subsistencia</span><strong class="nbi-val">' + nbiSub + '</strong></div>';
+      html += '    <div class="nbi-item mapa-col-doble"><span class="nbi-lbl"><span class="material-symbols-outlined">payments</span>Capacidad de Subsistencia</span><strong class="nbi-val">' + nbiSub + '</strong></div>';
       html += '  </div>';
       html += '</div>';
     }
@@ -2552,7 +2608,7 @@ function findSectorPPForPoint(lng, lat) {
 
     if(serviciosEnBarrio.size > 0){
       const serviciosArray = Array.from(serviciosEnBarrio);
-      html += '<details class="detail-accordion" style="margin-bottom:8px">';
+      html += '<details class="detail-accordion mapa-mb-8">';
       html += '  <summary class="accordion-header">';
       html += '    <span class="material-symbols-outlined header-icon">medical_services</span>';
       html += '    <span class="accordion-title">Servicios prestados en este barrio (' + serviciosArray.length + ')</span>';
@@ -2569,7 +2625,7 @@ function findSectorPPForPoint(lng, lat) {
 
     if(programasEnBarrio.size > 0){
       const programasArray = Array.from(programasEnBarrio);
-      html += '<details class="detail-accordion" style="margin-bottom:12px">';
+      html += '<details class="detail-accordion mapa-mb-12">';
       html += '  <summary class="accordion-header">';
       html += '    <span class="material-symbols-outlined header-icon">auto_awesome</span>';
       html += '    <span class="accordion-title">Programas comunitarios (' + programasArray.length + ')</span>';
@@ -2588,22 +2644,22 @@ function findSectorPPForPoint(lng, lat) {
     html += '<div class="barrio-lineas-card">';
     html += '  <div class="barrio-lineas-header">';
     html += '    <div class="barrio-lineas-title">';
-    html += '      <span class="material-symbols-outlined" style="color:#8B5CF6;font-size:16px;margin:0">directions_bus</span>';
+    html += '      <span class="material-symbols-outlined mapa-ico-seccion mapa-color-colectivos">directions_bus</span>';
     html += '      <span>Líneas que lo atraviesan (' + lineasEnBarrio.length + ')</span>';
     html += '    </div>';
     if(lineasEnBarrio.length > 0){
-      html += '    <span style="font-size:10.5px;font-weight:700;color:var(--brand-d)">Hacé clic para ver traza</span>';
+      html += '    <span class="mapa-pista">Hacé clic para ver traza</span>';
     }
     html += '  </div>';
 
     if(lineasEnBarrio.length === 0){
-      html += '<div style="font-size:12px;color:var(--ink-soft);padding:4px 0">No registra líneas de colectivo que lo atraviesen directamente dentro de sus límites.</div>';
+      html += '<div class="mapa-vacio mapa-vacio--chico">No registra líneas de colectivo que lo atraviesen directamente dentro de sus límites.</div>';
     } else {
       html += '<div class="barrio-lineas-list">';
       lineasEnBarrio.forEach(l => {
         const servSummary = l.servicios.includes('Sábados, domingos y feriados') ? 'Habitual y Finde' : 'Habitual';
         html += '<button type="button" class="linea-chip-btn" data-select-linea="' + escapeHTML(l.linea_codigo) + '" title="Ver recorrido de ' + escapeHTML(l.linea) + ' (' + servSummary + ')">';
-        html += '  <span class="linea-chip-pill" style="background:' + l.color + '"></span>';
+        html += '  <span class="linea-chip-pill mapa-acento-fondo" style="--acento:' + l.color + '"></span>';
         html += '  <span>' + escapeHTML(l.linea) + '</span>';
         html += '  <span class="linea-chip-sub">· ' + servSummary + '</span>';
         html += '</button>';
@@ -2627,19 +2683,19 @@ function findSectorPPForPoint(lng, lat) {
 
     html += '<div class="barrio-group-toolbar">';
     html += '  <div class="barrio-group-title">';
-    html += '    <span class="material-symbols-outlined" style="font-size:16px;color:var(--brand-d);margin:0">account_balance</span>';
+    html += '    <span class="material-symbols-outlined mapa-ico-seccion">account_balance</span>';
     html += '    <span>Espacios de gestión (' + insts.length + ')</span>';
     html += '  </div>';
     if(categoryKeysPresent.length > 1){
       html += '  <div class="barrio-toolbar-actions">';
-      html += '    <button type="button" class="barrio-tb-btn" id="btnExpandBarrioCats" title="Expandir todas las categorías"><span class="material-symbols-outlined" style="font-size:12px;margin:0">unfold_more</span>Expandir</button>';
-      html += '    <button type="button" class="barrio-tb-btn" id="btnCollapseBarrioCats" title="Contraer todas las categorías"><span class="material-symbols-outlined" style="font-size:12px;margin:0">unfold_less</span>Contraer</button>';
+      html += '    <button type="button" class="barrio-tb-btn" id="btnExpandBarrioCats" title="Expandir todas las categorías"><span class="material-symbols-outlined mapa-ico-12">unfold_more</span>Expandir</button>';
+      html += '    <button type="button" class="barrio-tb-btn" id="btnCollapseBarrioCats" title="Contraer todas las categorías"><span class="material-symbols-outlined mapa-ico-12">unfold_less</span>Contraer</button>';
       html += '  </div>';
     }
     html += '</div>';
 
     if(insts.length === 0){
-      html += '<div style="font-size:12.5px;color:var(--ink-soft);padding:8px 0">No hay espacios municipales registrados directamente dentro de los límites de este barrio en el relevamiento actual.</div>';
+      html += '<div class="mapa-vacio">No hay espacios municipales registrados directamente dentro de los límites de este barrio en el relevamiento actual.</div>';
     } else {
       categoryKeysPresent.forEach(catKey => {
         const catInsts = instsByCategory[catKey];
@@ -2648,7 +2704,7 @@ function findSectorPPForPoint(lng, lat) {
         html += '<details class="barrio-cat-accordion" open data-cat="' + catKey + '">';
         html += '  <summary class="barrio-cat-summary">';
         html += '    <div class="barrio-cat-left">';
-        html += '      <span class="cat-icon-badge ' + meta.chip + '" style="width:24px;height:24px;border-radius:6px;flex-shrink:0">' + categoryIconHTML(meta) + '</span>';
+        html += '      <span class="cat-icon-badge ' + meta.chip + ' mapa-insignia-24">' + categoryIconHTML(meta) + '</span>';
         html += '      <span class="barrio-cat-title">' + escapeHTML(meta.label) + '</span>';
         html += '    </div>';
         html += '    <div class="barrio-cat-right">';
@@ -2662,29 +2718,29 @@ function findSectorPPForPoint(lng, lat) {
           const iconPick = pickIcon(it, catKey);
           let iconHTML = '';
           if(iconPick.type === 'text'){
-            iconHTML = '<strong style="font-size:11px;color:'+meta.color+'">'+iconPick.value+'</strong>';
+            iconHTML = '<strong class="mapa-fs-11 mapa-acento-texto" style="--acento:'+meta.color+'">'+iconPick.value+'</strong>';
           } else if(iconPick.type === 'svg'){
-            iconHTML = '<span class="meta-icon-svg" style="color:'+meta.color+';font-size:13px">'+iconPick.value+'</span>';
+            iconHTML = '<span class="meta-icon-svg mapa-fs-13 mapa-acento-texto" style="--acento:'+meta.color+'">'+iconPick.value+'</span>';
           } else {
-            iconHTML = '<span class="material-symbols-outlined" style="color:'+meta.color+'">'+iconPick.value+'</span>';
+            iconHTML = '<span class="material-symbols-outlined mapa-acento-texto" style="--acento:'+meta.color+'">'+iconPick.value+'</span>';
           }
-          const regTag = it.isNonMunicipal ? ' · <span style="color:'+meta.color+';font-weight:700">■ '+escapeHTML(it.regimen || 'No Municipal')+'</span>' : '';
+          const regTag = it.isNonMunicipal ? ' · <span class="mapa-negrita mapa-acento-texto" style="--acento:'+meta.color+'">■ '+escapeHTML(it.regimen || 'No Municipal')+'</span>' : '';
           const sat = typeof getInstitutionSatisfaction === 'function' ? getInstitutionSatisfaction(it) : null;
           let satTag = '';
           if(sat){
             if(sat.hasData){
-              satTag = ' · <span style="color:#0e623b;font-weight:800;background:#dbf7ea;padding:1px 6px;border-radius:999px;font-size:9.5px">★ NPS ' + sat.npsFormatted + '</span>';
+              satTag = ' · <span class="mapa-pildora-mini mapa-pildora--nps">★ NPS ' + sat.npsFormatted + '</span>';
             } else {
-              satTag = ' · <span style="color:#0079ac;font-weight:800;background:#dbf1fb;padding:1px 6px;border-radius:999px;font-size:9.5px">✍️ Encuesta Activa</span>';
+              satTag = ' · <span class="mapa-pildora-mini mapa-pildora--encuesta">✍️ Encuesta Activa</span>';
             }
           }
           html += '<div class="barrio-inst-item" data-idx="' + idx + '" title="Hacé clic para abrir la ficha completa de ' + escapeHTML(it.name) + '">';
-          html += '  <div class="cat-icon-badge ' + meta.chip + '" style="width:28px;height:28px;border-radius:6px;flex-shrink:0">' + iconHTML + '</div>';
-          html += '  <div style="flex:1;min-width:0">';
+          html += '  <div class="cat-icon-badge ' + meta.chip + ' mapa-insignia-28">' + iconHTML + '</div>';
+          html += '  <div class="mapa-flex-texto">';
           html += '    <div class="barrio-inst-name">' + escapeHTML(it.name) + '</div>';
           html += '    <div class="barrio-inst-type">' + escapeHTML(it.address || meta.label) + regTag + satTag + '</div>';
           html += '  </div>';
-          html += '  <span class="material-symbols-outlined" style="font-size:17px;color:var(--ink-soft);flex-shrink:0">open_in_new</span>';
+          html += '  <span class="material-symbols-outlined mapa-ico-abrir">open_in_new</span>';
           html += '</div>';
         });
         html += '    </div>';
@@ -2762,40 +2818,40 @@ function findSectorPPForPoint(lng, lat) {
     const wifiEnSector = getWifiForSectorPP(feature);
     const lineasEnSector = getLineasForSectorPP(feature);
 
-    let html = '<div class="barrio-summary-card" style="border-top:4px solid ' + secColor + '">';
+    let html = '<div class="barrio-summary-card mapa-borde-sup" style="--acento:' + secColor + '">';
     html += '<div class="barrio-summary-header">';
-    html += '  <div style="display:flex;align-items:center;gap:8px">';
-    html += '    <span style="font-size:24px">🗳️</span>';
+    html += '  <div class="mapa-fila">';
+    html += '    <span class="mapa-emoji-sector">🗳️</span>';
     html += '    <div>';
-    html += '      <h3 style="margin:0 0 2px">' + escapeHTML(sectorName) + '</h3>';
-    html += '      <div style="font-size:11px;font-weight:700;color:' + secColor + ';text-transform:uppercase;letter-spacing:.04em">Presupuesto Participativo · Río Cuarto</div>';
+    html += '      <h3 class="mapa-titulo-sector">' + escapeHTML(sectorName) + '</h3>';
+    html += '      <div class="mapa-antetitulo-sector mapa-acento-texto" style="--acento:' + secColor + '">Presupuesto Participativo · Río Cuarto</div>';
     html += '    </div>';
     html += '  </div>';
-    html += '  <span class="barrio-summary-badge" style="background:' + secColor + ';color:#ffffff">' + insts.length + ' espacios</span>';
+    html += '  <span class="barrio-summary-badge mapa-acento-fondo mapa-texto-blanco" style="--acento:' + secColor + '">' + insts.length + ' espacios</span>';
     html += '</div>';
 
     if(props.vecinales){
-      html += '<div style="background:var(--bg-alt);border:1px solid var(--line);border-left:3.5px solid ' + secColor + ';border-radius:8px;padding:9px 12px;margin:10px 0">';
-      html += '  <div style="font-size:10.5px;font-weight:800;text-transform:uppercase;color:' + secColor + ';letter-spacing:.04em;margin-bottom:3px;display:flex;align-items:center;gap:4px">';
-      html += '    <span class="material-symbols-outlined" style="font-size:14px;margin:0">holiday_village</span>Vecinales y Barrios Comprendidos';
+      html += '<div class="mapa-recuadro-vecinales" style="--acento:' + secColor + '">';
+      html += '  <div class="mapa-recuadro-vecinales-titulo">';
+      html += '    <span class="material-symbols-outlined mapa-ico-14">holiday_village</span>Vecinales y Barrios Comprendidos';
       html += '  </div>';
-      html += '  <div style="font-size:12px;line-height:1.45;color:var(--ink)">' + escapeHTML(props.vecinales) + '</div>';
+      html += '  <div class="mapa-texto-vecinales">' + escapeHTML(props.vecinales) + '</div>';
       html += '</div>';
     }
 
     html += '<div class="barrio-stat-grid">';
-    html += '  <div class="barrio-stat-box" style="border-left:3px solid ' + secColor + '"><div class="barrio-stat-val" style="color:' + secColor + '">' + insts.length + '</div><div class="barrio-stat-lbl">Dependencias</div></div>';
-    html += '  <div class="barrio-stat-box" style="border-left:3px solid #8B5CF6"><div class="barrio-stat-val" style="color:#7C3AED">🚌 ' + lineasEnSector.length + '</div><div class="barrio-stat-lbl">Líneas Colectivo</div></div>';
+    html += '  <div class="barrio-stat-box mapa-borde-izq" style="--acento:' + secColor + '"><div class="barrio-stat-val mapa-acento-texto">' + insts.length + '</div><div class="barrio-stat-lbl">Dependencias</div></div>';
+    html += '  <div class="barrio-stat-box mapa-borde-izq mapa-acento-colectivos"><div class="barrio-stat-val mapa-color-violeta">🚌 ' + lineasEnSector.length + '</div><div class="barrio-stat-lbl">Líneas Colectivo</div></div>';
     if(semaforosEnSector.length > 0){
-      html += '  <div class="barrio-stat-box" style="border-left:3px solid #EF4444"><div class="barrio-stat-val" style="color:#DC2626">🚦 ' + semaforosEnSector.length + '</div><div class="barrio-stat-lbl">Semáforos</div></div>';
+      html += '  <div class="barrio-stat-box mapa-borde-izq mapa-acento-semaforo"><div class="barrio-stat-val mapa-color-rojo">🚦 ' + semaforosEnSector.length + '</div><div class="barrio-stat-lbl">Semáforos</div></div>';
     }
     if(wifiEnSector.length > 0){
-      html += '  <div class="barrio-stat-box" style="border-left:3px solid #06B6D4"><div class="barrio-stat-val" style="color:#0891B2">📶 ' + wifiEnSector.length + '</div><div class="barrio-stat-lbl">Puntos Wi-Fi</div></div>';
+      html += '  <div class="barrio-stat-box mapa-borde-izq mapa-acento-wifi"><div class="barrio-stat-val mapa-color-cian">📶 ' + wifiEnSector.length + '</div><div class="barrio-stat-lbl">Puntos Wi-Fi</div></div>';
     }
     html += '</div>';
 
     if(Object.keys(catCounts).length > 0){
-      html += '<div class="chip-row" style="margin-top:10px">';
+      html += '<div class="chip-row mapa-mt-10">';
       Object.keys(catCounts).forEach(c => {
         const meta = CATEGORY_META[c] || { label: c, chip: 'tint-cemento', icon: 'place' };
         html += '<span class="cat-chip ' + meta.chip + '">' + categoryIconHTML(meta) + meta.label + ' (' + catCounts[c] + ')</span>';
@@ -2803,12 +2859,12 @@ function findSectorPPForPoint(lng, lat) {
       html += '</div>';
     }
 
-    html += '<button class="clear-barrio-btn" id="clearSectorPPBtn"><span class="material-symbols-outlined" style="font-size:15px;margin:0">close</span>Restablecer vista de la ciudad</button>';
+    html += '<button class="clear-barrio-btn" id="clearSectorPPBtn"><span class="material-symbols-outlined mapa-ico-15">close</span>Restablecer vista de la ciudad</button>';
     html += '</div>';
 
     if(serviciosEnSector.size > 0){
       const serviciosArray = Array.from(serviciosEnSector);
-      html += '<details class="detail-accordion" style="margin-bottom:8px">';
+      html += '<details class="detail-accordion mapa-mb-8">';
       html += '  <summary class="accordion-header">';
       html += '    <span class="material-symbols-outlined header-icon">medical_services</span>';
       html += '    <span class="accordion-title">Servicios prestados en este sector (' + serviciosArray.length + ')</span>';
@@ -2825,7 +2881,7 @@ function findSectorPPForPoint(lng, lat) {
 
     if(programasEnSector.size > 0){
       const programasArray = Array.from(programasEnSector);
-      html += '<details class="detail-accordion" style="margin-bottom:12px">';
+      html += '<details class="detail-accordion mapa-mb-12">';
       html += '  <summary class="accordion-header">';
       html += '    <span class="material-symbols-outlined header-icon">auto_awesome</span>';
       html += '    <span class="accordion-title">Programas comunitarios (' + programasArray.length + ')</span>';
@@ -2843,22 +2899,22 @@ function findSectorPPForPoint(lng, lat) {
     html += '<div class="barrio-lineas-card">';
     html += '  <div class="barrio-lineas-header">';
     html += '    <div class="barrio-lineas-title">';
-    html += '      <span class="material-symbols-outlined" style="color:#8B5CF6;font-size:16px;margin:0">directions_bus</span>';
+    html += '      <span class="material-symbols-outlined mapa-ico-seccion mapa-color-colectivos">directions_bus</span>';
     html += '      <span>Líneas que lo atraviesan (' + lineasEnSector.length + ')</span>';
     html += '    </div>';
     if(lineasEnSector.length > 0){
-      html += '    <span style="font-size:10.5px;font-weight:700;color:var(--brand-d)">Hacé clic para ver traza</span>';
+      html += '    <span class="mapa-pista">Hacé clic para ver traza</span>';
     }
     html += '  </div>';
 
     if(lineasEnSector.length === 0){
-      html += '<div style="font-size:12px;color:var(--ink-soft);padding:4px 0">No registra líneas de colectivo directas dentro de este sector.</div>';
+      html += '<div class="mapa-vacio mapa-vacio--chico">No registra líneas de colectivo directas dentro de este sector.</div>';
     } else {
       html += '<div class="barrio-lineas-list">';
       lineasEnSector.forEach(l => {
         const servSummary = l.servicios.includes('Sábados, domingos y feriados') ? 'Habitual y Finde' : 'Habitual';
         html += '<button type="button" class="linea-chip-btn" data-select-linea="' + escapeHTML(l.linea_codigo) + '" title="Ver recorrido de ' + escapeHTML(l.linea) + ' (' + servSummary + ')">';
-        html += '  <span class="linea-chip-pill" style="background:' + l.color + '"></span>';
+        html += '  <span class="linea-chip-pill mapa-acento-fondo" style="--acento:' + l.color + '"></span>';
         html += '  <span>' + escapeHTML(l.linea) + '</span>';
         html += '  <span class="linea-chip-sub">· ' + servSummary + '</span>';
         html += '</button>';
@@ -2882,19 +2938,19 @@ function findSectorPPForPoint(lng, lat) {
 
     html += '<div class="barrio-group-toolbar">';
     html += '  <div class="barrio-group-title">';
-    html += '    <span class="material-symbols-outlined" style="font-size:16px;color:' + secColor + ';margin:0">account_balance</span>';
+    html += '    <span class="material-symbols-outlined mapa-ico-seccion mapa-acento-texto" style="--acento:' + secColor + '">account_balance</span>';
     html += '    <span>Espacios de gestión en este sector (' + insts.length + ')</span>';
     html += '  </div>';
     if(categoryKeysPresent.length > 1){
       html += '  <div class="barrio-toolbar-actions">';
-      html += '    <button type="button" class="barrio-tb-btn" id="btnExpandSectorCats" title="Expandir todas las categorías"><span class="material-symbols-outlined" style="font-size:12px;margin:0">unfold_more</span>Expandir</button>';
-      html += '    <button type="button" class="barrio-tb-btn" id="btnCollapseSectorCats" title="Contraer todas las categorías"><span class="material-symbols-outlined" style="font-size:12px;margin:0">unfold_less</span>Contraer</button>';
+      html += '    <button type="button" class="barrio-tb-btn" id="btnExpandSectorCats" title="Expandir todas las categorías"><span class="material-symbols-outlined mapa-ico-12">unfold_more</span>Expandir</button>';
+      html += '    <button type="button" class="barrio-tb-btn" id="btnCollapseSectorCats" title="Contraer todas las categorías"><span class="material-symbols-outlined mapa-ico-12">unfold_less</span>Contraer</button>';
       html += '  </div>';
     }
     html += '</div>';
 
     if(insts.length === 0){
-      html += '<div style="font-size:12.5px;color:var(--ink-soft);padding:8px 0">No hay espacios municipales registrados directamente dentro de este sector en el relevamiento actual.</div>';
+      html += '<div class="mapa-vacio">No hay espacios municipales registrados directamente dentro de este sector en el relevamiento actual.</div>';
     } else {
       categoryKeysPresent.forEach(catKey => {
         const catInsts = instsByCategory[catKey];
@@ -2903,7 +2959,7 @@ function findSectorPPForPoint(lng, lat) {
         html += '<details class="barrio-cat-accordion sector-cat-accordion" open data-cat="' + catKey + '">';
         html += '  <summary class="barrio-cat-summary">';
         html += '    <div class="barrio-cat-left">';
-        html += '      <span class="cat-icon-badge ' + meta.chip + '" style="width:24px;height:24px;border-radius:6px;flex-shrink:0">' + categoryIconHTML(meta) + '</span>';
+        html += '      <span class="cat-icon-badge ' + meta.chip + ' mapa-insignia-24">' + categoryIconHTML(meta) + '</span>';
         html += '      <span class="barrio-cat-title">' + escapeHTML(meta.label) + '</span>';
         html += '    </div>';
         html += '    <div class="barrio-cat-right">';
@@ -2917,21 +2973,21 @@ function findSectorPPForPoint(lng, lat) {
           const iconPick = pickIcon(it, catKey);
           let iconHTML = '';
           if(iconPick.type === 'text'){
-            iconHTML = '<strong style="font-size:11px;color:'+meta.color+'">'+iconPick.value+'</strong>';
+            iconHTML = '<strong class="mapa-fs-11 mapa-acento-texto" style="--acento:'+meta.color+'">'+iconPick.value+'</strong>';
           } else if(iconPick.type === 'svg'){
-            iconHTML = '<span class="meta-icon-svg" style="color:'+meta.color+';font-size:13px">'+iconPick.value+'</span>';
+            iconHTML = '<span class="meta-icon-svg mapa-fs-13 mapa-acento-texto" style="--acento:'+meta.color+'">'+iconPick.value+'</span>';
           } else {
-            iconHTML = '<span class="material-symbols-outlined" style="color:'+meta.color+'">'+iconPick.value+'</span>';
+            iconHTML = '<span class="material-symbols-outlined mapa-acento-texto" style="--acento:'+meta.color+'">'+iconPick.value+'</span>';
           }
-          const regTag = it.isNonMunicipal ? ' · <span style="color:'+meta.color+';font-weight:700">■ '+escapeHTML(it.regimen || 'No Municipal')+'</span>' : '';
-          const barrioTag = it.resolvedBarrio ? ' · <span style="color:#0284C7;font-weight:600">Bo. ' + escapeHTML(it.resolvedBarrio) + '</span>' : '';
+          const regTag = it.isNonMunicipal ? ' · <span class="mapa-negrita mapa-acento-texto" style="--acento:'+meta.color+'">■ '+escapeHTML(it.regimen || 'No Municipal')+'</span>' : '';
+          const barrioTag = it.resolvedBarrio ? ' · <span class="mapa-seminegrita mapa-color-azul">Bo. ' + escapeHTML(it.resolvedBarrio) + '</span>' : '';
           html += '<div class="barrio-inst-item" data-sector-inst-idx="' + idx + '" title="Hacé clic para abrir la ficha completa de ' + escapeHTML(it.name) + '">';
-          html += '  <div class="cat-icon-badge ' + meta.chip + '" style="width:28px;height:28px;border-radius:6px;flex-shrink:0">' + iconHTML + '</div>';
-          html += '  <div style="flex:1;min-width:0">';
+          html += '  <div class="cat-icon-badge ' + meta.chip + ' mapa-insignia-28">' + iconHTML + '</div>';
+          html += '  <div class="mapa-flex-texto">';
           html += '    <div class="barrio-inst-name">' + escapeHTML(it.name) + '</div>';
           html += '    <div class="barrio-inst-type">' + escapeHTML(it.address || meta.label) + barrioTag + regTag + '</div>';
           html += '  </div>';
-          html += '  <span class="material-symbols-outlined" style="font-size:17px;color:var(--ink-soft);flex-shrink:0">open_in_new</span>';
+          html += '  <span class="material-symbols-outlined mapa-ico-abrir">open_in_new</span>';
           html += '</div>';
         });
         html += '    </div>';
@@ -3003,8 +3059,8 @@ function findSectorPPForPoint(lng, lat) {
       barrioLayersByName[normText(barrioName)] = layer;
       const count = getInstitutionsForBarrio(barrioName).length;
       const lineas = getLineasForBarrio(barrioName);
-      const bondiTxt = lineas.length > 0 ? '<br><span style="font-size:10.5px;color:#7c3aed;font-weight:700">🚌 ' + lineas.length + ' líneas de colectivo</span>' : '';
-      layer.bindTooltip('<strong>' + escapeHTML(barrioName) + '</strong><br><span style="font-size:11px;color:#5b6470">' + count + ' instituciones</span>' + bondiTxt, {
+      const bondiTxt = lineas.length > 0 ? '<br><span class="mapa-tt-violeta">🚌 ' + lineas.length + ' líneas de colectivo</span>' : '';
+      layer.bindTooltip('<strong>' + escapeHTML(barrioName) + '</strong><br><span class="mapa-tt-dato">' + count + ' instituciones</span>' + bondiTxt, {
         direction: 'top',
         sticky: true,
       });
@@ -3045,9 +3101,9 @@ function findSectorPPForPoint(lng, lat) {
       if(feature.properties.codigo) sectorPPLayersByName[normText(feature.properties.codigo)] = layer;
       const count = getInstitutionsForSectorPP(sectorName).length;
       const lineas = getLineasForSectorPP(feature);
-      const bondiTxt = lineas.length > 0 ? '<br><span style="font-size:10.5px;color:#7c3aed;font-weight:700">🚌 ' + lineas.length + ' líneas de colectivo</span>' : '';
-      const vecTxt = feature.properties.vecinales ? '<br><span style="font-size:10px;color:#64748b;display:inline-block;max-width:260px;line-height:1.2;margin-top:2px">Vecinales: ' + escapeHTML(feature.properties.vecinales) + '</span>' : '';
-      layer.bindTooltip('<strong>🗳️ ' + escapeHTML(sectorName) + ' · Presupuesto Participativo</strong><br><span style="font-size:11px;color:#5b6470">' + count + ' instituciones</span>' + bondiTxt + vecTxt, {
+      const bondiTxt = lineas.length > 0 ? '<br><span class="mapa-tt-violeta">🚌 ' + lineas.length + ' líneas de colectivo</span>' : '';
+      const vecTxt = feature.properties.vecinales ? '<br><span class="mapa-tt-vecinales">Vecinales: ' + escapeHTML(feature.properties.vecinales) + '</span>' : '';
+      layer.bindTooltip('<strong>🗳️ ' + escapeHTML(sectorName) + ' · Presupuesto Participativo</strong><br><span class="mapa-tt-dato">' + count + ' instituciones</span>' + bondiTxt + vecTxt, {
         direction: 'top',
         sticky: true,
       });
@@ -3082,7 +3138,7 @@ function findSectorPPForPoint(lng, lat) {
     },
     onEachFeature: function(feature, layer){
       const p = feature.properties;
-      layer.bindTooltip('<strong>🌳 ' + escapeHTML(p.nombre || 'Espacio Verde') + '</strong><br><span style="font-size:11px;color:#5b6470">Tipo: ' + escapeHTML(p.tipo || 'Plaza') + '</span>', {
+      layer.bindTooltip('<strong>🌳 ' + escapeHTML(p.nombre || 'Espacio Verde') + '</strong><br><span class="mapa-tt-dato">Tipo: ' + escapeHTML(p.tipo || 'Plaza') + '</span>', {
         direction: 'top',
         sticky: true,
       });
@@ -3117,7 +3173,7 @@ function findSectorPPForPoint(lng, lat) {
     onEachFeature: function(feature, layer){
       const p = feature.properties;
       const ilumTxt = p.iluminacion === 1 ? '💡 Iluminación disponible' : '🌑 Sin iluminación';
-      layer.bindTooltip('<strong>' + escapeHTML(p.nombre || 'Espacio Verde') + '</strong><br><span style="font-size:11px;font-weight:700">' + ilumTxt + '</span>', {
+      layer.bindTooltip('<strong>' + escapeHTML(p.nombre || 'Espacio Verde') + '</strong><br><span class="mapa-fs-11 mapa-negrita">' + ilumTxt + '</span>', {
         direction: 'top',
         sticky: true,
       });
@@ -3146,16 +3202,16 @@ function findSectorPPForPoint(lng, lat) {
     onEachFeature: function(feature, layer){
       const p = feature.properties;
       const fdsBadge = p.es_fin_de_semana 
-        ? '<span style="display:inline-block;background:#fef3c7;color:#92400e;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;margin-top:2px">📅 Sáb, Dom y Feriados</span>' 
-        : '<span style="display:inline-block;background:#e0f2fe;color:#0369a1;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;margin-top:2px">🚌 Días hábiles / Habitual</span>';
+        ? '<span class="mapa-etiqueta mapa-etiqueta--fds">📅 Sáb, Dom y Feriados</span>' 
+        : '<span class="mapa-etiqueta mapa-etiqueta--habitual">🚌 Días hábiles / Habitual</span>';
       const barriosTraversados = getBarriosForLineaFeature(p.id, p.linea_codigo);
       const barriosBadge = barriosTraversados.length > 0 
-        ? '<br><span style="display:inline-block;background:#ecfdf5;color:#065f46;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;margin-top:2px">🏘️ Atraviesa ' + barriosTraversados.length + ' barrios</span>'
+        ? '<br><span class="mapa-etiqueta mapa-etiqueta--barrios">🏘️ Atraviesa ' + barriosTraversados.length + ' barrios</span>'
         : '';
       const adaptadaBadge = p.adaptada_discapacidad
-        ? '<br><span style="display:inline-flex;align-items:center;gap:3px;background:#eff6ff;color:#1d4ed8;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;margin-top:2px;border:1px solid #bfdbfe"><span class="material-symbols-outlined" style="font-size:13px;line-height:1;margin:0">accessible</span> Unidades adaptadas (rampa y piso bajo · Hábiles y Finde/Fer.)</span>'
+        ? '<br><span class="mapa-etiqueta-adaptada"><span class="material-symbols-outlined mapa-ico-13">accessible</span> Unidades adaptadas (rampa y piso bajo · Hábiles y Finde/Fer.)</span>'
         : '';
-      const colorDot = '<span style="width:10px;height:10px;border-radius:50%;background:' + (p.color || '#7C3AED') + ';display:inline-block;margin-right:5px;vertical-align:middle;box-shadow:0 0 2px rgba(0,0,0,0.3)"></span>';
+      const colorDot = '<span class="mapa-punto-linea" style="--acento:' + (p.color || '#7C3AED') + '"></span>';
 
       layer.bindTooltip('<div>' + colorDot + '<strong>' + escapeHTML(p.nombre) + '</strong></div>' + fdsBadge + adaptadaBadge + barriosBadge, {
         direction: 'top',
@@ -3205,7 +3261,7 @@ function findSectorPPForPoint(lng, lat) {
   function semaforoIcon(p){
     return L.divIcon({
       className: 'semaforo-marker',
-      html: '<div style="width:24px;height:24px;border-radius:50%;background:#1e293b;border:2px solid #ffffff;box-shadow:0 2px 7px rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1;cursor:pointer;transition:transform .15s cubic-bezier(0.4,0,0.2,1);" onmouseover="this.style.transform=\'scale(1.25)\'" onmouseout="this.style.transform=\'scale(1)\'">🚦</div>',
+      html: '<div class="mapa-marcador-semaforo">🚦</div>',
       iconSize: [24, 24],
       iconAnchor: [12, 12]
     });
@@ -3218,8 +3274,8 @@ function findSectorPPForPoint(lng, lat) {
     onEachFeature: function(feature, layer){
       const p = feature.properties;
       const title = p.nombre && p.nombre !== 'Marcador' ? p.nombre : ('Semáforo #' + p.id);
-      const dirTxt = p.direccion ? ('<br><span style="font-size:11px;color:#475569">📍 ' + escapeHTML(p.direccion) + '</span>') : '';
-      const barrioTxt = p.barrio ? ('<br><span style="font-size:10px;font-weight:700;color:#0284C7">Barrio: ' + escapeHTML(p.barrio) + '</span>') : '';
+      const dirTxt = p.direccion ? ('<br><span class="mapa-tt-direccion">📍 ' + escapeHTML(p.direccion) + '</span>') : '';
+      const barrioTxt = p.barrio ? ('<br><span class="mapa-tt-barrio">Barrio: ' + escapeHTML(p.barrio) + '</span>') : '';
       
       layer.bindTooltip('<div><strong>🚦 ' + escapeHTML(title) + '</strong>' + dirTxt + barrioTxt + '</div>', {
         direction: 'top',
@@ -3236,38 +3292,38 @@ function findSectorPPForPoint(lng, lat) {
     const p = feature.properties;
     const title = p.nombre && p.nombre !== 'Marcador' ? p.nombre : ('Semáforo #' + p.id);
     
-    let html = '<div class="epv-detail-card" style="border-top:4px solid #EF4444">';
+    let html = '<div class="epv-detail-card mapa-borde-sup mapa-acento-semaforo">';
     html += '<div class="epv-detail-header">';
     html += '  <div>';
-    html += '    <div style="font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#DC2626">Infraestructura Vial · Semáforo #' + p.id + '</div>';
-    html += '    <h3 style="margin:2px 0 4px">' + escapeHTML(title) + '</h3>';
+    html += '    <div class="mapa-antetitulo mapa-color-rojo">Infraestructura Vial · Semáforo #' + p.id + '</div>';
+    html += '    <h3 class="mapa-titulo-tarjeta">' + escapeHTML(title) + '</h3>';
     html += '    <div class="epv-detail-type">Control y Ordenamiento del Tránsito Urbano · Río Cuarto</div>';
     html += '  </div>';
-    html += '  <span style="font-size:30px">🚦</span>';
+    html += '  <span class="mapa-emoji-tarjeta">🚦</span>';
     html += '</div>';
 
     html += '<div class="epv-grid">';
-    html += '  <div class="epv-item"><div class="epv-item-lbl">Identificador</div><div class="epv-item-val" style="font-weight:700;color:#DC2626">#' + p.id + '</div></div>';
-    html += '  <div class="epv-item"><div class="epv-item-lbl">Barrio</div><div class="epv-item-val" style="font-weight:700;color:#0284C7">' + escapeHTML(p.barrio || 'Sin barrio') + '</div></div>';
+    html += '  <div class="epv-item"><div class="epv-item-lbl">Identificador</div><div class="epv-item-val mapa-negrita mapa-color-rojo">#' + p.id + '</div></div>';
+    html += '  <div class="epv-item"><div class="epv-item-lbl">Barrio</div><div class="epv-item-val mapa-negrita mapa-color-azul">' + escapeHTML(p.barrio || 'Sin barrio') + '</div></div>';
     if(p.direccion){
-      html += '  <div class="epv-item" style="grid-column:span 2"><div class="epv-item-lbl">Ubicación / Dirección</div><div class="epv-item-val">' + escapeHTML(p.direccion) + '</div></div>';
+      html += '  <div class="epv-item mapa-col-doble"><div class="epv-item-lbl">Ubicación / Dirección</div><div class="epv-item-val">' + escapeHTML(p.direccion) + '</div></div>';
     }
     if(p.nota){
-      html += '  <div class="epv-item" style="grid-column:span 2"><div class="epv-item-lbl">Observaciones</div><div class="epv-item-val">' + escapeHTML(p.nota) + '</div></div>';
+      html += '  <div class="epv-item mapa-col-doble"><div class="epv-item-lbl">Observaciones</div><div class="epv-item-val">' + escapeHTML(p.nota) + '</div></div>';
     }
     html += '  <div class="epv-item"><div class="epv-item-lbl">Latitud</div><div class="epv-item-val">' + (p.latitud ? p.latitud.toFixed(6) : 'N/D') + '</div></div>';
     html += '  <div class="epv-item"><div class="epv-item-lbl">Longitud</div><div class="epv-item-val">' + (p.longitud ? p.longitud.toFixed(6) : 'N/D') + '</div></div>';
     html += '</div>';
 
-    html += '<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">';
+    html += '<div class="mapa-acciones">';
     if(p.google_maps_url){
-      html += '<a href="' + escapeHTML(p.google_maps_url) + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;background:#005b82;color:#ffffff;padding:7px 12px;border-radius:6px;font-size:11.5px;font-weight:700;text-decoration:none;">';
-      html += '  <span class="material-symbols-outlined" style="font-size:15px;margin:0">open_in_new</span>Ver en Google Maps';
+      html += '<a href="' + escapeHTML(p.google_maps_url) + '" target="_blank" rel="noopener" class="mapa-boton-accion">';
+      html += '  <span class="material-symbols-outlined mapa-ico-15">open_in_new</span>Ver en Google Maps';
       html += '</a>';
     }
     if(p.barrio && p.barrio !== 'Sin barrio delimitado'){
-      html += '<button type="button" onclick="selectBarrioByName(\'' + escapeHTML(p.barrio).replace(/'/g, "\\'") + '\')" style="display:inline-flex;align-items:center;gap:5px;background:#e0f2fe;color:#0369a1;border:none;padding:7px 12px;border-radius:6px;font-size:11.5px;font-weight:700;cursor:pointer;">';
-      html += '  <span class="material-symbols-outlined" style="font-size:15px;margin:0">location_city</span>Ver Barrio ' + escapeHTML(p.barrio);
+      html += '<button type="button" onclick="selectBarrioByName(\'' + escapeHTML(p.barrio).replace(/'/g, "\\'") + '\')" class="mapa-boton-accion mapa-boton-accion--suave">';
+      html += '  <span class="material-symbols-outlined mapa-ico-15">location_city</span>Ver Barrio ' + escapeHTML(p.barrio);
       html += '</button>';
     }
     html += '</div>';
@@ -3407,31 +3463,31 @@ function findSectorPPForPoint(lng, lat) {
   data.forEach(item => {
     if(!Number.isFinite(item.lat) || !Number.isFinite(item.lng)) return;
     const marker = L.marker([item.lat, item.lng], { icon: markerIcon(item.categories[0], item.isNonMunicipal, item) });
-    const barrioLabel = item.resolvedBarrio ? '<br><span style="font-size:11px;color:#5b6470">Barrio ' + escapeHTML(item.resolvedBarrio) + '</span>' : '';
-    const sectorPPLabel = item.resolvedSectorPP ? '<br><span style="font-size:10.5px;color:#7c3aed;font-weight:700">🗳️ ' + escapeHTML(item.resolvedSectorPP) + ' (PP)</span>' : '';
-    let regBadgeStyle = 'background:var(--tint-adultos, #f3e8ff);color:var(--c-adultos_mayores, #9333EA);';
+    const barrioLabel = item.resolvedBarrio ? '<br><span class="mapa-tt-dato">Barrio ' + escapeHTML(item.resolvedBarrio) + '</span>' : '';
+    const sectorPPLabel = item.resolvedSectorPP ? '<br><span class="mapa-tt-violeta">🗳️ ' + escapeHTML(item.resolvedSectorPP) + ' (PP)</span>' : '';
+    let regBadgeClase = 'mapa-regimen--adultos';
     if (item.categories.includes('confesionales')) {
-      regBadgeStyle = 'background:var(--tint-confesional, #e0e7ff);color:var(--c-confesionales, #4338CA);';
+      regBadgeClase = 'mapa-regimen--confesional';
     } else if (item.categories.includes('seguridad')) {
-      regBadgeStyle = 'background:var(--tint-seguridad, #dbeafe);color:var(--c-seguridad, #1E40AF);';
+      regBadgeClase = 'mapa-regimen--seguridad';
     } else if (item.categories.includes('gobierno')) {
-      regBadgeStyle = 'background:var(--tint-amarillo, #fdf6db);color:var(--c-gobierno, #F2C100);';
+      regBadgeClase = 'mapa-regimen--gobierno';
     } else if (item.categories.includes('educacion')) {
-      regBadgeStyle = 'background:var(--tint-verde, #dbf7ea);color:var(--c-educacion, #00C96B);';
+      regBadgeClase = 'mapa-regimen--educacion';
     } else if (item.categories.includes('nodos_transporte')) {
-      regBadgeStyle = 'background:var(--tint-transporte, #e0f2fe);color:var(--c-nodos_transporte, #0284C7);';
+      regBadgeClase = 'mapa-regimen--transporte';
     }
-    const regBadge = item.isNonMunicipal ? '<br><span style="display:inline-flex;align-items:center;gap:3px;margin-top:3px;font-size:10px;font-weight:800;'+regBadgeStyle+'padding:2px 7px;border-radius:4px;">■ ' + escapeHTML(item.regimen || 'No Municipal') + '</span>' : '';
+    const regBadge = item.isNonMunicipal ? '<br><span class="mapa-pildora mapa-pildora--regimen ' + regBadgeClase + '">■ ' + escapeHTML(item.regimen || 'No Municipal') + '</span>' : '';
     const sat = typeof getInstitutionSatisfaction === 'function' ? getInstitutionSatisfaction(item) : null;
     let satBadge = '';
     if (sat) {
       if (sat.hasData) {
-        satBadge = '<br><span style="display:inline-flex;align-items:center;gap:3px;margin-top:3px;font-size:10px;font-weight:800;background:#dbf7ea;color:#0e623b;padding:2px 7px;border-radius:999px;">★ NPS: ' + sat.npsFormatted + '</span>';
+        satBadge = '<br><span class="mapa-pildora mapa-pildora--nps">★ NPS: ' + sat.npsFormatted + '</span>';
       } else {
-        satBadge = '<br><span style="display:inline-flex;align-items:center;gap:3px;margin-top:3px;font-size:10px;font-weight:800;background:#dbf1fb;color:#0079ac;padding:2px 7px;border-radius:999px;">✍️ Encuesta Activa</span>';
+        satBadge = '<br><span class="mapa-pildora mapa-pildora--encuesta">✍️ Encuesta Activa</span>';
       }
     }
-    const subtitleLabel = item.nameSubtitle ? '<br><em style="font-size:11px;color:#5b6470;font-style:italic">' + escapeHTML(item.nameSubtitle) + '</em>' : '';
+    const subtitleLabel = item.nameSubtitle ? '<br><em class="mapa-tt-dato mapa-italica">' + escapeHTML(item.nameSubtitle) + '</em>' : '';
     marker.bindTooltip('<strong>' + escapeHTML(item.name) + '</strong>' + subtitleLabel + barrioLabel + sectorPPLabel + regBadge + satBadge, { direction: 'top', offset: item.isNonMunicipal ? [0, -14] : [0, -18] });
     marker.on('click', () => openInstitutionModal(item));
     entries.push({ marker, categories: item.categories, item });
@@ -3440,7 +3496,9 @@ function findSectorPPForPoint(lng, lat) {
 
   function updateVisibility(){
     entries.forEach(({ marker, categories, item }) => {
-      const catVisible = categories.some(c => activeCategories.has(c));
+      const catVisible = categories.some(c =>
+        activeCategories.has(c) && (c !== 'educacion' || activeGestionEdu.has(getGestionEducativa(item)))
+      );
       const barrioVisible = !selectedBarrioName || (item.resolvedBarrio && normText(item.resolvedBarrio) === selectedBarrioName);
       const sectorPPVisible = !selectedSectorPPName || (item.resolvedSectorPP && normText(item.resolvedSectorPP) === selectedSectorPPName);
       const visible = catVisible && barrioVisible && sectorPPVisible;
@@ -3476,10 +3534,10 @@ function findSectorPPForPoint(lng, lat) {
       const p = feature.properties;
       const name = p.name || 'Circunvalación';
       const cat = p.categoria || 'Infraestructura Vial';
-      const sector = p.sector && p.sector !== 'Circunvalación' ? ('<br><span style="font-size:11px;color:#0284C7;font-weight:700">🧭 ' + escapeHTML(p.sector) + '</span>') : '';
-      const lenTxt = p.longitud_km ? ('<br><span style="font-size:11px;color:#475569;font-weight:600">📏 Longitud: ' + p.longitud_km + ' km</span>') : '';
+      const sector = p.sector && p.sector !== 'Circunvalación' ? ('<br><span class="mapa-tt-sector">🧭 ' + escapeHTML(p.sector) + '</span>') : '';
+      const lenTxt = p.longitud_km ? ('<br><span class="mapa-tt-direccion mapa-seminegrita">📏 Longitud: ' + p.longitud_km + ' km</span>') : '';
 
-      layer.bindTooltip('<div><strong>🛣️ ' + escapeHTML(name) + '</strong><br><span style="font-size:10.5px;color:#64748b">' + escapeHTML(cat) + '</span>' + sector + lenTxt + '</div>', {
+      layer.bindTooltip('<div><strong>🛣️ ' + escapeHTML(name) + '</strong><br><span class="mapa-tt-categoria">' + escapeHTML(cat) + '</span>' + sector + lenTxt + '</div>', {
         direction: 'top',
         sticky: true
       });
@@ -3495,28 +3553,28 @@ function findSectorPPForPoint(lng, lat) {
     const p = feature.properties;
     const name = p.name || 'Circunvalación Río Cuarto';
 
-    let html = '<div class="epv-detail-card" style="border-top:4px solid #0284C7">';
+    let html = '<div class="epv-detail-card mapa-borde-sup mapa-acento-azul">';
     html += '<div class="epv-detail-header">';
     html += '  <div>';
-    html += '    <div style="font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#0369A1">Infraestructura Vial de Alta Capacidad</div>';
-    html += '    <h3 style="margin:2px 0 4px">' + escapeHTML(name) + '</h3>';
+    html += '    <div class="mapa-antetitulo mapa-color-azul-fuerte">Infraestructura Vial de Alta Capacidad</div>';
+    html += '    <h3 class="mapa-titulo-tarjeta">' + escapeHTML(name) + '</h3>';
     html += '    <div class="epv-detail-type">' + escapeHTML(p.sector || p.categoria || 'Circunvalación de Río Cuarto') + '</div>';
     html += '  </div>';
-    html += '  <span style="font-size:30px">🛣️</span>';
+    html += '  <span class="mapa-emoji-tarjeta">🛣️</span>';
     html += '</div>';
 
     html += '<div class="epv-grid">';
-    html += '  <div class="epv-item"><div class="epv-item-lbl">Categoría</div><div class="epv-item-val" style="font-weight:700;color:#0369A1">' + escapeHTML(p.categoria || 'Vía Principal') + '</div></div>';
-    html += '  <div class="epv-item"><div class="epv-item-lbl">Longitud</div><div class="epv-item-val" style="font-weight:800;color:#0284C7">' + (p.longitud_km ? (p.longitud_km + ' km') : 'N/D') + '</div></div>';
+    html += '  <div class="epv-item"><div class="epv-item-lbl">Categoría</div><div class="epv-item-val mapa-negrita mapa-color-azul-fuerte">' + escapeHTML(p.categoria || 'Vía Principal') + '</div></div>';
+    html += '  <div class="epv-item"><div class="epv-item-lbl">Longitud</div><div class="epv-item-val mapa-extranegrita mapa-color-azul">' + (p.longitud_km ? (p.longitud_km + ' km') : 'N/D') + '</div></div>';
     if(p.sector && p.sector !== 'Circunvalación'){
-      html += '  <div class="epv-item" style="grid-column:span 2"><div class="epv-item-lbl">Sector / Corredor</div><div class="epv-item-val" style="font-size:11.5px;font-weight:700;color:#0F172A">' + escapeHTML(p.sector) + '</div></div>';
+      html += '  <div class="epv-item mapa-col-doble"><div class="epv-item-lbl">Sector / Corredor</div><div class="epv-item-val mapa-fs-115 mapa-negrita mapa-color-fuerte">' + escapeHTML(p.sector) + '</div></div>';
     }
-    html += '  <div class="epv-item" style="grid-column:span 2"><div class="epv-item-lbl">Estado Topológico</div><div class="epv-item-val" style="color:#166534;font-weight:700">✓ 100% Reparada, Unificada y Continua</div></div>';
+    html += '  <div class="epv-item mapa-col-doble"><div class="epv-item-lbl">Estado Topológico</div><div class="epv-item-val mapa-negrita mapa-color-verde">✓ 100% Reparada, Unificada y Continua</div></div>';
     html += '</div>';
 
-    html += '<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">';
-    html += '  <button type="button" onclick="map.fitBounds(circunvalacionLayer.getBounds(), { padding: [30, 30], animate: true })" style="display:inline-flex;align-items:center;gap:5px;background:#e0f2fe;color:#0369a1;border:none;padding:7px 12px;border-radius:6px;font-size:11.5px;font-weight:700;cursor:pointer;">';
-    html += '    <span class="material-symbols-outlined" style="font-size:15px;margin:0">zoom_in_map</span>Ver Todo el Anillo';
+    html += '<div class="mapa-acciones">';
+    html += '  <button type="button" onclick="map.fitBounds(circunvalacionLayer.getBounds(), { padding: [30, 30], animate: true })" class="mapa-boton-accion mapa-boton-accion--suave">';
+    html += '    <span class="material-symbols-outlined mapa-ico-15">zoom_in_map</span>Ver Todo el Anillo';
     html += '  </button>';
     html += '</div>';
     html += '</div>';
@@ -3533,7 +3591,7 @@ function findSectorPPForPoint(lng, lat) {
   function wifiIcon(p){
     return L.divIcon({
       className: 'wifi-marker',
-      html: '<div style="width:24px;height:24px;border-radius:50%;background:#06B6D4;border:2px solid #ffffff;box-shadow:0 2px 7px rgba(6,182,212,0.45);display:flex;align-items:center;justify-content:center;color:#ffffff;cursor:pointer;transition:transform .15s ease;" onmouseover="this.style.transform=\'scale(1.25)\'" onmouseout="this.style.transform=\'scale(1)\'"><span class="material-symbols-outlined" style="font-size:14px;margin:0">wifi</span></div>',
+      html: '<div class="mapa-marcador-wifi"><span class="material-symbols-outlined mapa-ico-14">wifi</span></div>',
       iconSize: [24, 24],
       iconAnchor: [12, 12]
     });
@@ -3545,8 +3603,8 @@ function findSectorPPForPoint(lng, lat) {
     },
     onEachFeature: function(feature, layer){
       const p = feature.properties;
-      const refTxt = p.referencia ? ('<br><span style="font-size:11px;color:#0891b2">📶 ' + escapeHTML(p.referencia) + '</span>') : '';
-      const barrioTxt = p.barrio ? ('<br><span style="font-size:10px;font-weight:700;color:#0e7490">Barrio: ' + escapeHTML(p.barrio) + '</span>') : '';
+      const refTxt = p.referencia ? ('<br><span class="mapa-tt-wifi">📶 ' + escapeHTML(p.referencia) + '</span>') : '';
+      const barrioTxt = p.barrio ? ('<br><span class="mapa-tt-barrio mapa-tt-barrio--wifi">Barrio: ' + escapeHTML(p.barrio) + '</span>') : '';
       layer.bindTooltip('<div><strong>📶 Wi-Fi: ' + escapeHTML(p.nombre) + '</strong>' + refTxt + barrioTxt + '</div>', {
         direction: 'top',
         sticky: true
@@ -3562,57 +3620,55 @@ function findSectorPPForPoint(lng, lat) {
     const p = feature.properties;
     const cat = p.categoria_smart || 'Ciudad Inteligente';
     const isOnline = p.estado === 'EN LINEA';
-    const statusColor = isOnline ? '#059669' : '#DC2626';
-    const statusBg = isOnline ? '#ECFDF5' : '#FEF2F2';
-    const statusBorder = isOnline ? '#A7F3D0' : '#FECACA';
+    const statusClase = isOnline ? 'mapa-estado-conexion--activo' : 'mapa-estado-conexion--inactivo';
     const statusText = isOnline ? '● EN LÍNEA / ACTIVO' : '○ SIN CONEXIÓN / EN MANTENIMIENTO';
     
     let accentColor = p.color || '#009DE0';
     let iconSymbol = p.icon || 'sensors';
     
-    let html = '<div class="epv-detail-card" style="border-top:4px solid ' + accentColor + '">';
+    let html = '<div class="epv-detail-card mapa-borde-sup" style="--acento:' + accentColor + '">';
     html += '<div class="epv-detail-header">';
     html += '  <div>';
-    html += '    <div style="font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:' + accentColor + '">Río Cuarto 2040 · ' + escapeHTML(cat) + '</div>';
-    html += '    <h3 style="margin:2px 0 4px">' + escapeHTML(p.nombre) + '</h3>';
+    html += '    <div class="mapa-antetitulo mapa-acento-texto">Río Cuarto 2040 · ' + escapeHTML(cat) + '</div>';
+    html += '    <h3 class="mapa-titulo-tarjeta">' + escapeHTML(p.nombre) + '</h3>';
     html += '    <div class="epv-detail-type">' + escapeHTML(p.tipo) + '</div>';
     html += '  </div>';
-    html += '  <div style="width:38px;height:38px;border-radius:10px;background:'+accentColor+';color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.15);flex-shrink:0"><span class="material-symbols-outlined" style="font-size:22px;margin:0">' + iconSymbol + '</span></div>';
+    html += '  <div class="mapa-smart-icono"><span class="material-symbols-outlined mapa-ico-22">' + iconSymbol + '</span></div>';
     html += '</div>';
 
-    html += '<div style="margin:8px 0 12px;padding:6px 10px;background:'+statusBg+';border:1px solid '+statusBorder+';border-radius:7px;font-size:11px;font-weight:800;color:'+statusColor+';display:flex;align-items:center;justify-content:space-between">';
+    html += '<div class="mapa-estado-conexion ' + statusClase + '">';
     html += '  <span>' + statusText + '</span>';
-    html += '  <span style="font-size:10px;font-weight:700;color:var(--ink-soft)">ID: ' + escapeHTML(p.id) + '</span>';
+    html += '  <span class="mapa-estado-conexion-id">ID: ' + escapeHTML(p.id) + '</span>';
     html += '</div>';
 
     html += '<div class="epv-grid">';
-    html += '  <div class="epv-item"><div class="epv-item-lbl">Código / ID</div><div class="epv-item-val" style="font-weight:800;color:'+accentColor+'">' + escapeHTML(p.id) + '</div></div>';
-    html += '  <div class="epv-item"><div class="epv-item-lbl">Barrio</div><div class="epv-item-val" style="font-weight:700;color:#0284C7">' + escapeHTML(p.barrio || 'Área Periférica') + '</div></div>';
+    html += '  <div class="epv-item"><div class="epv-item-lbl">Código / ID</div><div class="epv-item-val mapa-extranegrita mapa-acento-texto" style="--acento:'+accentColor+'">' + escapeHTML(p.id) + '</div></div>';
+    html += '  <div class="epv-item"><div class="epv-item-lbl">Barrio</div><div class="epv-item-val mapa-negrita mapa-color-azul">' + escapeHTML(p.barrio || 'Área Periférica') + '</div></div>';
     if(p.referencia){
-      html += '  <div class="epv-item" style="grid-column:span 2"><div class="epv-item-lbl">Punto de Instalación / Referencia</div><div class="epv-item-val">' + escapeHTML(p.referencia) + '</div></div>';
+      html += '  <div class="epv-item mapa-col-doble"><div class="epv-item-lbl">Punto de Instalación / Referencia</div><div class="epv-item-val">' + escapeHTML(p.referencia) + '</div></div>';
     }
     if(p.n_ot){
-      html += '  <div class="epv-item" style="grid-column:span 2"><div class="epv-item-lbl">Orden de Trabajo / Nota</div><div class="epv-item-val">' + escapeHTML(p.n_ot) + '</div></div>';
+      html += '  <div class="epv-item mapa-col-doble"><div class="epv-item-lbl">Orden de Trabajo / Nota</div><div class="epv-item-val">' + escapeHTML(p.n_ot) + '</div></div>';
     }
     html += '  <div class="epv-item"><div class="epv-item-lbl">Latitud</div><div class="epv-item-val">' + (p.lat ? p.lat.toFixed(6) : 'N/D') + '</div></div>';
     html += '  <div class="epv-item"><div class="epv-item-lbl">Longitud</div><div class="epv-item-val">' + (p.lng ? p.lng.toFixed(6) : 'N/D') + '</div></div>';
     html += '</div>';
 
-    html += '<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">';
+    html += '<div class="mapa-acciones">';
     if(p.lat && p.lng){
       const gmapsUrl = 'https://www.google.com/maps?q=' + p.lat + ',' + p.lng;
-      html += '<a href="' + gmapsUrl + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;background:#005b82;color:#ffffff;padding:7px 12px;border-radius:6px;font-size:11.5px;font-weight:700;text-decoration:none;">';
-      html += '  <span class="material-symbols-outlined" style="font-size:15px;margin:0">open_in_new</span>Ver en Google Maps';
+      html += '<a href="' + gmapsUrl + '" target="_blank" rel="noopener" class="mapa-boton-accion">';
+      html += '  <span class="material-symbols-outlined mapa-ico-15">open_in_new</span>Ver en Google Maps';
       html += '</a>';
     }
     if(p.barrio && p.barrio !== 'Área Periférica / Accesos' && p.barrio !== 'Sin barrio delimitado'){
-      html += '<button type="button" onclick="selectBarrioByName(\'' + escapeHTML(p.barrio).replace(/'/g, "\\'") + '\')" style="display:inline-flex;align-items:center;gap:5px;background:#e0f2fe;color:#0369a1;border:none;padding:7px 12px;border-radius:6px;font-size:11.5px;font-weight:700;cursor:pointer;">';
-      html += '  <span class="material-symbols-outlined" style="font-size:15px;margin:0">location_city</span>Ver Barrio ' + escapeHTML(p.barrio);
+      html += '<button type="button" onclick="selectBarrioByName(\'' + escapeHTML(p.barrio).replace(/'/g, "\\'") + '\')" class="mapa-boton-accion mapa-boton-accion--suave">';
+      html += '  <span class="material-symbols-outlined mapa-ico-15">location_city</span>Ver Barrio ' + escapeHTML(p.barrio);
       html += '</button>';
     }
     html += '</div>';
 
-    html += '<button class="clear-barrio-btn" id="closeSmartCityBtn" style="margin-top:12px"><span class="material-symbols-outlined" style="font-size:15px;margin:0">close</span>Volver</button>';
+    html += '<button class="clear-barrio-btn mapa-mt-12" id="closeSmartCityBtn"><span class="material-symbols-outlined mapa-ico-15">close</span>Volver</button>';
     html += '</div>';
 
     const panelEl = document.getElementById('panel');
@@ -3626,6 +3682,12 @@ function findSectorPPForPoint(lng, lat) {
   function renderFilters(){
     const counts = {};
     data.forEach(d => d.categories.forEach(c => counts[c] = (counts[c]||0)+1));
+    const gestionCounts = {};
+    data.forEach(d => {
+      if(!d.categories.includes('educacion')) return;
+      const g = getGestionEducativa(d);
+      gestionCounts[g] = (gestionCounts[g]||0)+1;
+    });
 
     // GIS Layers Definition Registry
     const GIS_DEFS = {
@@ -3673,8 +3735,8 @@ function findSectorPPForPoint(lng, lat) {
     html += '<div class="filters-toolbar">';
     html += '  <span class="filters-toolbar-title">Secciones y Filtros</span>';
     html += '  <div class="filters-toolbar-actions">';
-    html += '    <button type="button" class="filter-toolbar-btn" id="btnExpandAllFilterGroups" title="Expandir todas las secciones"><span class="material-symbols-outlined" style="font-size:12px;margin:0">unfold_more</span>Expandir</button>';
-    html += '    <button type="button" class="filter-toolbar-btn" id="btnCollapseAllFilterGroups" title="Contraer todas las secciones"><span class="material-symbols-outlined" style="font-size:12px;margin:0">unfold_less</span>Contraer</button>';
+    html += '    <button type="button" class="filter-toolbar-btn" id="btnExpandAllFilterGroups" title="Expandir todas las secciones"><span class="material-symbols-outlined mapa-ico-12">unfold_more</span>Expandir</button>';
+    html += '    <button type="button" class="filter-toolbar-btn" id="btnCollapseAllFilterGroups" title="Contraer todas las secciones"><span class="material-symbols-outlined mapa-ico-12">unfold_less</span>Contraer</button>';
     html += '  </div>';
     html += '</div>';
 
@@ -3685,7 +3747,7 @@ function findSectorPPForPoint(lng, lat) {
       return '<label class="ls-row" data-gis="' + key + '">' +
         '<input type="checkbox" ' + isChecked + ' data-gis-cb="' + key + '">' +
         '<span class="ls-lbl">' +
-          '<span class="layer-dot" style="background:' + def.dot + '"></span>' +
+          '<span class="layer-dot mapa-acento-fondo" style="--acento:' + def.dot + '"></span>' +
           escapeHTML(def.name) +
         '</span>' +
         countHTML +
@@ -3697,7 +3759,7 @@ function findSectorPPForPoint(lng, lat) {
     const terrCol = collapsedFilterGroups.has('territorial') ? 'collapsed' : '';
     html += '<div class="filter-group ' + terrCol + '" data-group-key="territorial">';
     html += '  <div class="filter-group-header" data-toggle-filter-group="territorial" title="Hacé clic para contraer o expandir">';
-    html += '    <span class="filter-group-title"><span class="material-symbols-outlined" style="font-size:14px;margin:0">map</span>Capas Territoriales<span class="material-symbols-outlined group-chevron">expand_more</span></span>';
+    html += '    <span class="filter-group-title"><span class="material-symbols-outlined mapa-ico-14">map</span>Capas Territoriales<span class="material-symbols-outlined group-chevron">expand_more</span></span>';
     html += '    <div class="filter-group-actions">';
     html += '      <button type="button" class="filter-action-link" data-gis-group-action="territorial:all">Todas</button>';
     html += '      <span class="filter-action-sep">·</span>';
@@ -3716,7 +3778,7 @@ function findSectorPPForPoint(lng, lat) {
     const transCol = collapsedFilterGroups.has('transporte') ? 'collapsed' : '';
     html += '<div class="filter-group ' + transCol + '" data-group-key="transporte">';
     html += '  <div class="filter-group-header" data-toggle-filter-group="transporte" title="Hacé clic para contraer o expandir">';
-    html += '    <span class="filter-group-title"><span class="material-symbols-outlined" style="font-size:14px;margin:0">directions_bus</span>Transporte y Movilidad<span class="material-symbols-outlined group-chevron">expand_more</span></span>';
+    html += '    <span class="filter-group-title"><span class="material-symbols-outlined mapa-ico-14">directions_bus</span>Transporte y Movilidad<span class="material-symbols-outlined group-chevron">expand_more</span></span>';
     html += '    <div class="filter-group-actions">';
     html += '      <button type="button" class="filter-action-link" data-gis-group-action="transporte:all">Todas</button>';
     html += '      <span class="filter-action-sep">·</span>';
@@ -3727,7 +3789,7 @@ function findSectorPPForPoint(lng, lat) {
     html += renderGisRow('colectivos', GIS_DEFS.colectivos);
     html += renderGisRow('semaforos', GIS_DEFS.semaforos);
     html += '  <div class="transporte-subfilters" id="transporteSubfilters">';
-    html += '    <select class="barrio-select-box" id="lineaColectivoSelect" style="font-size:11.5px;padding:3.5px 7px">';
+    html += '    <select class="barrio-select-box mapa-select-compacto" id="lineaColectivoSelect">';
     
     let lineOptions = '<option value="">Todas las líneas (' + (typeof RECORRIDOS_COLECTIVOS_GEOJSON !== 'undefined' ? RECORRIDOS_COLECTIVOS_GEOJSON.features.length : 19) + ' trazas)</option>';
     if(typeof RECORRIDOS_COLECTIVOS_GEOJSON !== 'undefined' && RECORRIDOS_COLECTIVOS_GEOJSON.features){
@@ -3749,7 +3811,7 @@ function findSectorPPForPoint(lng, lat) {
     html += '      <button type="button" class="serv-filter-btn" data-serv="fds">Finde/Fer.</button>';
     html += '    </div>';
     html += '    <button type="button" id="btnComparativaVial" class="vial-compare-btn" title="Ver análisis de pavimento, cordón, tierra y accesibilidad para todas las líneas">';
-    html += '      <span class="material-symbols-outlined" style="font-size:14px;margin:0">analytics</span>';
+    html += '      <span class="material-symbols-outlined mapa-ico-14">analytics</span>';
     html += '      <span>Análisis vial y accesibilidad</span>';
     html += '    </button>';
 
@@ -3774,7 +3836,7 @@ function findSectorPPForPoint(lng, lat) {
     const vialCol = collapsedFilterGroups.has('vial') ? 'collapsed' : '';
     html += '<div class="filter-group ' + vialCol + '" data-group-key="vial">';
     html += '  <div class="filter-group-header" data-toggle-filter-group="vial" title="Hacé clic para contraer o expandir">';
-    html += '    <span class="filter-group-title"><span class="material-symbols-outlined" style="font-size:14px;margin:0">add_road</span>Infraestructura Vial<span class="material-symbols-outlined group-chevron">expand_more</span></span>';
+    html += '    <span class="filter-group-title"><span class="material-symbols-outlined mapa-ico-14">add_road</span>Infraestructura Vial<span class="material-symbols-outlined group-chevron">expand_more</span></span>';
     html += '    <div class="filter-group-actions">';
     html += '      <button type="button" class="filter-action-link" data-gis-group-action="vial:all">Todas</button>';
     html += '      <span class="filter-action-sep">·</span>';
@@ -3792,7 +3854,7 @@ function findSectorPPForPoint(lng, lat) {
     const servCol = collapsedFilterGroups.has('servicios') ? 'collapsed' : '';
     html += '<div class="filter-group ' + servCol + '" data-group-key="servicios">';
     html += '  <div class="filter-group-header" data-toggle-filter-group="servicios" title="Hacé clic para contraer o expandir">';
-    html += '    <span class="filter-group-title"><span class="material-symbols-outlined" style="font-size:14px;margin:0">water_drop</span>Redes de Servicios<span class="material-symbols-outlined group-chevron">expand_more</span></span>';
+    html += '    <span class="filter-group-title"><span class="material-symbols-outlined mapa-ico-14">water_drop</span>Redes de Servicios<span class="material-symbols-outlined group-chevron">expand_more</span></span>';
     html += '    <div class="filter-group-actions">';
     html += '      <button type="button" class="filter-action-link" data-gis-group-action="servicios:all">Todas</button>';
     html += '      <span class="filter-action-sep">·</span>';
@@ -3811,7 +3873,7 @@ function findSectorPPForPoint(lng, lat) {
     const smartCol = collapsedFilterGroups.has('smart_city') ? 'collapsed' : '';
     html += '<div class="filter-group ' + smartCol + '" data-group-key="smart_city">';
     html += '  <div class="filter-group-header" data-toggle-filter-group="smart_city" title="Hacé clic para contraer o expandir">';
-    html += '    <span class="filter-group-title"><span class="material-symbols-outlined" style="font-size:14px;margin:0">wifi</span>Conectividad Wi-Fi (Río Cuarto 2040)<span class="material-symbols-outlined group-chevron">expand_more</span></span>';
+    html += '    <span class="filter-group-title"><span class="material-symbols-outlined mapa-ico-14">wifi</span>Conectividad Wi-Fi (Río Cuarto 2040)<span class="material-symbols-outlined group-chevron">expand_more</span></span>';
     html += '    <div class="filter-group-actions">';
     html += '      <button type="button" class="filter-action-link" data-gis-group-action="smart_city:all">Todas</button>';
     html += '      <span class="filter-action-sep">·</span>';
@@ -3827,7 +3889,7 @@ function findSectorPPForPoint(lng, lat) {
     const barrioCol = collapsedFilterGroups.has('barrio') ? 'collapsed' : '';
     html += '<div class="filter-group ' + barrioCol + '" data-group-key="barrio">';
     html += '  <div class="filter-group-header" data-toggle-filter-group="barrio" title="Hacé clic para contraer o expandir">';
-    html += '    <span class="filter-group-title"><span class="material-symbols-outlined" style="font-size:14px;margin:0">travel_explore</span>Buscar por Barrio<span class="material-symbols-outlined group-chevron">expand_more</span></span>';
+    html += '    <span class="filter-group-title"><span class="material-symbols-outlined mapa-ico-14">travel_explore</span>Buscar por Barrio<span class="material-symbols-outlined group-chevron">expand_more</span></span>';
     html += '  </div>';
     html += '  <div class="filter-group-body">';
     html += '  <select class="barrio-select-box" id="barrioSelect">';
@@ -3853,7 +3915,7 @@ function findSectorPPForPoint(lng, lat) {
     const sectorPPCol = collapsedFilterGroups.has('sector_pp') ? 'collapsed' : '';
     html += '<div class="filter-group ' + sectorPPCol + '" data-group-key="sector_pp">';
     html += '  <div class="filter-group-header" data-toggle-filter-group="sector_pp" title="Hacé clic para contraer o expandir">';
-    html += '    <span class="filter-group-title"><span class="material-symbols-outlined" style="font-size:14px;margin:0">how_to_vote</span>Buscar por Sector del PP<span class="material-symbols-outlined group-chevron">expand_more</span></span>';
+    html += '    <span class="filter-group-title"><span class="material-symbols-outlined mapa-ico-14">how_to_vote</span>Buscar por Sector del PP<span class="material-symbols-outlined group-chevron">expand_more</span></span>';
     html += '  </div>';
     html += '  <div class="filter-group-body">';
     html += '  <select class="barrio-select-box" id="sectorPPSelect">';
@@ -3873,7 +3935,7 @@ function findSectorPPForPoint(lng, lat) {
     const instCol = collapsedFilterGroups.has('instituciones') ? 'collapsed' : '';
     html += '<div class="filter-group ' + instCol + '" data-group-key="instituciones">';
     html += '  <div class="filter-group-header" data-toggle-filter-group="instituciones" title="Hacé clic para contraer o expandir">';
-    html += '    <span class="filter-group-title"><span class="material-symbols-outlined" style="font-size:14px;margin:0">filter_list</span>Instituciones<span class="material-symbols-outlined group-chevron">expand_more</span></span>';
+    html += '    <span class="filter-group-title"><span class="material-symbols-outlined mapa-ico-14">filter_list</span>Instituciones<span class="material-symbols-outlined group-chevron">expand_more</span></span>';
     html += '    <div class="filter-group-actions">';
     html += '      <button type="button" class="filter-action-link" id="btnAllCats">Todas</button>';
     html += '      <span class="filter-action-sep">·</span>';
@@ -3894,6 +3956,23 @@ function findSectorPPForPoint(lng, lat) {
         '<span class="ls-cnt">' + count + '</span>' +
         '<button class="ls-only-btn" type="button" data-cat-only="' + key + '" title="Ver solo ' + meta.label + '">Solo</button>' +
       '</label>';
+      // Subfiltro de Educación: tipo de gestión
+      if(key === 'educacion'){
+        html += '<div class="gestion-subfilters" role="group" aria-labelledby="gestionEduTitulo">';
+        html += '  <span class="gestion-subfilters-titulo" id="gestionEduTitulo">Tipo de gestión</span>';
+        Object.keys(GESTION_EDUCATIVA_META).forEach(g => {
+          const gm = GESTION_EDUCATIVA_META[g];
+          const gChecked = activeGestionEdu.has(g) ? 'checked' : '';
+          html += '<label class="ls-row" data-gestion-row="' + g + '">' +
+            '<input type="checkbox" ' + gChecked + ' data-gestion-edu="' + g + '">' +
+            '<span class="material-symbols-outlined icono-gestion" aria-hidden="true">' + gm.icon + '</span>' +
+            '<span class="ls-lbl">' + gm.label + '</span>' +
+            '<span class="ls-cnt">' + (gestionCounts[g] || 0) + '</span>' +
+            '<button class="ls-only-btn" type="button" data-gestion-only="' + g + '" title="Ver solo instituciones educativas de gestión ' + gm.label.toLowerCase() + '">Solo</button>' +
+          '</label>';
+        });
+        html += '</div>';
+      }
     });
     html += '  </div>';
     html += '</div>';
@@ -3940,11 +4019,22 @@ function findSectorPPForPoint(lng, lat) {
       filtersEl.querySelectorAll('input[data-cat]').forEach(cb => {
         cb.checked = activeCategories.has(cb.dataset.cat);
       });
+      filtersEl.querySelectorAll('input[data-gestion-edu]').forEach(cb => {
+        cb.checked = activeGestionEdu.has(cb.dataset.gestionEdu);
+      });
+    }
+
+    // Si Educación se activa sin ningún tipo de gestión marcado, se marcan todos
+    function ensureGestionEdu(){
+      if(activeCategories.has('educacion') && activeGestionEdu.size === 0){
+        Object.keys(GESTION_EDUCATIVA_META).forEach(g => activeGestionEdu.add(g));
+      }
     }
 
     function setOnlyCategory(targetCat){
       activeCategories.clear();
       activeCategories.add(targetCat);
+      ensureGestionEdu();
       updateCatCheckboxes();
       updateVisibility();
     }
@@ -3952,6 +4042,7 @@ function findSectorPPForPoint(lng, lat) {
     function setAllCategories(active){
       if(active){
         Object.keys(CATEGORY_META).forEach(k => activeCategories.add(k));
+        Object.keys(GESTION_EDUCATIVA_META).forEach(g => activeGestionEdu.add(g));
       } else {
         activeCategories.clear();
       }
@@ -4114,6 +4205,37 @@ function findSectorPPForPoint(lng, lat) {
       cb.addEventListener('change', () => {
         const cat = cb.dataset.cat;
         if(cb.checked){ activeCategories.add(cat); } else { activeCategories.delete(cat); }
+        ensureGestionEdu();
+        updateCatCheckboxes();
+        updateVisibility();
+      });
+    });
+
+    // Tipo de gestión educativa (Municipal / Pública / Privada)
+    filtersEl.querySelectorAll('input[data-gestion-edu]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        const g = cb.dataset.gestionEdu;
+        if(cb.checked){
+          activeGestionEdu.add(g);
+          activeCategories.add('educacion');
+        } else {
+          activeGestionEdu.delete(g);
+          if(activeGestionEdu.size === 0) activeCategories.delete('educacion');
+        }
+        updateCatCheckboxes();
+        updateVisibility();
+      });
+    });
+
+    filtersEl.querySelectorAll('button[data-gestion-only]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        activeCategories.clear();
+        activeCategories.add('educacion');
+        activeGestionEdu.clear();
+        activeGestionEdu.add(btn.dataset.gestionOnly);
+        updateCatCheckboxes();
         updateVisibility();
       });
     });
@@ -4215,8 +4337,7 @@ function findSectorPPForPoint(lng, lat) {
   <footer class="pie">
     <div class="contenedor">
       <div class="pie-textos">
-        <p>Equipo de Estadísticas · Gobierno de Río Cuarto</p>
-        <p>Fuente: Gabinete Social + LMetB (La Muni en tu Barrio), Municipalidad de Río Cuarto.</p>
+        <p>Dirección de Estadística, Control de Calidad y Procesos · Gobierno de Río Cuarto</p>
       </div>
       <nav class="enlaces-paginas" aria-label="Páginas de la plantilla">
         <a href="guia-diseno.html">Sistema de diseño</a>
