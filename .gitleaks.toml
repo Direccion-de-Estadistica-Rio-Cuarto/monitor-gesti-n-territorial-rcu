@@ -10,19 +10,22 @@ useDefault = true
 [[rules]]
 id = "supabase-service-role"
 description = "Clave service_role de Supabase (NUNCA va en el navegador)"
-regex = '''(?i)(service_role|sb_secret)[a-z0-9_\-]*\s*[:=]\s*['\"]?eyJ[A-Za-z0-9_\-\.]{20,}'''
+regex = '''(?i)(?:service_role|sb_secret)[a-z0-9_\-]*\s*[:=]\s*['\"]?(eyJ[A-Za-z0-9_\-\.]{20,})'''
+secretGroup = 1   # el secreto es el valor (eyJ…), no el nombre de la variable
 tags = ["supabase", "clave"]
 
 [[rules]]
 id = "cadena-conexion-postgres"
 description = "Cadena de conexión con usuario y contraseña"
-regex = '''(?i)(postgres(ql)?|mysql|mongodb(\+srv)?)://[^:\s]+:[^@\s]+@'''
+regex = '''(?i)(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?)://[^:\s]+:([^@\s]+)@'''
+secretGroup = 1   # el secreto es la contraseña de la cadena
 tags = ["base-de-datos", "clave"]
 
 [[rules]]
 id = "clave-generica-asignada"
 description = "Una contraseña/clave/token asignada como texto en el código"
-regex = '''(?i)(password|passwd|contrasena|contraseña|clave|secret|token|api[_\-]?key)\s*[:=]\s*['\"][^'\"\s]{8,}['\"]'''
+regex = '''(?i)(?:password|passwd|contrasena|contraseña|clave|secret|token|api[_\-]?key)\s*[:=]\s*['\"]([^'\"\s]{8,})['\"]'''
+secretGroup = 1   # el secreto es el valor entre comillas, no la palabra "clave"
 tags = ["clave"]
 
 # --- Qué ignorar (para no dar falsas alarmas) ------------------------------
@@ -38,4 +41,7 @@ paths = [
 # Palabras que aparecen en ejemplos y no son claves reales.
 regexes = [
   '''(?i)(tu[_\-]?clave|tu[_\-]?token|reemplaza|ejemplo|placeholder|xxxx+)''',
+  # js/tema.js: const CLAVE = 'tablero-tema' es el nombre con el que se guarda
+  # el tema claro/oscuro en el navegador (localStorage), no una contraseña.
+  '''^tablero-tema$''',
 ]

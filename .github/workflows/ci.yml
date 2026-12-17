@@ -36,10 +36,32 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Buscar secretos
-        uses: gitleaks/gitleaks-action@v2
+      # Se usa el programa gitleaks directamente (no gitleaks-action, que para
+      # repos de una organización exige una licencia paga). Versión fija y
+      # verificada con el checksum oficial publicado en el release.
+      # Para actualizar: cambiar GITLEAKS_VERSION y GITLEAKS_SHA256 con los
+      # valores de https://github.com/gitleaks/gitleaks/releases
+      - name: Instalar gitleaks
         env:
-          GITLEAKS_CONFIG: .gitleaks.toml
+          GITLEAKS_VERSION: "8.30.1"
+          GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+        run: |
+          archivo="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/$archivo" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archivo}"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$archivo" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/$archivo" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" version
+
+      # Revisa todo el historial de git. --redact: si encuentra algo, el log
+      # muestra dónde está pero no el valor (el log de Actions es visible).
+      - name: Buscar secretos
+        run: |
+          "$RUNNER_TEMP/gitleaks" git . \
+            --config .gitleaks.toml \
+            --redact \
+            --no-banner \
+            --verbose
 
   # ---------------------------------------------------------------------------
   # 2) UNIFICACIÓN VISUAL: lo mecanizable de CHECKLIST.md, en un script.
